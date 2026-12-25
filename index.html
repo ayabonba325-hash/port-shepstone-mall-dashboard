@@ -1,1 +1,467 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
+<title>Port Shepstone Mall | Management Portal</title>
+<style>
+:root{
+ --navy:#102b50;
+ --navy2:#173b67;
+ --blue:#2878d5;
+ --blue-light:#edf5ff;
+ --bg:#f4f7fb;
+ --white:#fff;
+ --text:#192b42;
+ --muted:#718096;
+ --border:#e5ebf2;
+ --green:#15966b;
+ --orange:#db9134;
+ --red:#d85a62;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:var(--bg);
+ color:var(--text);
+}
+button{font:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{
+ width:250px;
+ background:var(--navy);
+ color:white;
+ position:fixed;
+ inset:0 auto 0 0;
+ display:flex;
+ flex-direction:column;
+ padding:24px 17px;
+ z-index:10;
+}
+.brand{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:4px 8px 27px;
+ border-bottom:1px solid #ffffff20;
+}
+.brand-mark{
+ width:42px;height:42px;border-radius:12px;
+ background:#fff;color:var(--navy);
+ display:grid;place-items:center;
+ font-weight:900;font-size:17px;
+}
+.brand strong{font-size:14px;display:block}
+.brand small{font-size:10px;color:#a9bfd9;display:block;margin-top:4px}
+.nav-label{
+ color:#8ea8c6;font-size:10px;
+ font-weight:700;letter-spacing:1.5px;
+ padding:24px 11px 10px;
+}
+.nav-btn{
+ display:flex;align-items:center;gap:12px;
+ width:100%;border:0;background:transparent;
+ color:#bdcce0;padding:12px 13px;
+ border-radius:9px;text-align:left;
+ font-size:13px;margin:2px 0;
+ transition:.2s;
+}
+.nav-btn:hover,.nav-btn.active{
+ background:#ffffff18;color:white;
+}
+.nav-btn.active{box-shadow:inset 3px 0 #55a4ff}
+.nav-icon{width:20px;text-align:center;font-size:16px}
+.sidebar-bottom{
+ margin-top:auto;border-top:1px solid #ffffff20;
+ padding:18px 7px 0;
+}
+.profile{display:flex;align-items:center;gap:10px}
+.avatar{
+ width:37px;height:37px;border-radius:50%;
+ background:#dbeafe;color:#173b67;
+ display:grid;place-items:center;font-weight:800;font-size:12px;
+}
+.profile strong{font-size:12px;display:block}
+.profile small{font-size:10px;color:#a9bfd9}
+.main{margin-left:250px;width:calc(100% - 250px);min-width:0}
+.topbar{
+ height:76px;background:white;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 34px;position:sticky;top:0;z-index:5;
+}
+.top-left{display:flex;align-items:center;gap:14px}
+.menu-btn{display:none;border:0;background:none;font-size:23px;color:var(--navy)}
+.breadcrumb{font-size:12px;color:var(--muted)}
+.breadcrumb strong{color:var(--text)}
+.top-actions{display:flex;align-items:center;gap:16px}
+.top-date{font-size:11px;color:var(--muted)}
+.icon-btn{
+ width:37px;height:37px;border-radius:10px;
+ border:1px solid var(--border);background:white;color:var(--navy);
+ position:relative;
+}
+.dot{position:absolute;width:7px;height:7px;border-radius:50%;background:#ed5b65;right:7px;top:7px}
+.content{padding:30px 34px 50px;max-width:1600px;margin:auto}
+.page-heading{
+ display:flex;align-items:flex-start;justify-content:space-between;
+ gap:15px;margin-bottom:25px;
+}
+.eyebrow{font-size:10px;color:var(--blue);font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+h1{font-size:25px;letter-spacing:-.7px;margin:7px 0}
+.subtitle{font-size:12px;color:var(--muted);line-height:1.6}
+.primary-btn{
+ border:0;background:var(--blue);color:white;
+ border-radius:8px;padding:11px 16px;font-size:12px;font-weight:700;
+ box-shadow:0 4px 12px #2878d526;
+}
+.primary-btn:hover{background:#1c65b9}
+.secondary-btn{
+ background:white;border:1px solid var(--border);color:var(--navy);
+ border-radius:8px;padding:10px 14px;font-size:12px;font-weight:650;
+}
+.stats{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:17px;margin-bottom:20px;
+}
+.card{
+ background:white;border:1px solid var(--border);
+ border-radius:12px;padding:19px;
+ box-shadow:0 2px 8px #152b4505;
+ min-width:0;
+}
+.stat-top{display:flex;align-items:center;justify-content:space-between}
+.stat-label{font-size:11px;color:var(--muted);font-weight:600}
+.stat-icon{
+ width:36px;height:36px;border-radius:10px;
+ display:grid;place-items:center;background:var(--blue-light);color:var(--blue);
+ font-size:17px;
+}
+.stat-value{font-size:27px;font-weight:750;letter-spacing:-1px;margin:15px 0 7px}
+.stat-foot{font-size:10px;color:var(--muted)}
+.positive{color:var(--green);font-weight:700}
+.layout-two{
+ display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);
+ gap:18px;margin-bottom:20px;
+}
+.card-heading{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;margin-bottom:17px;
+}
+.card-heading h3{font-size:14px;margin:0}
+.card-heading p{font-size:10px;color:var(--muted);margin:5px 0 0}
+.select{
+ border:1px solid var(--border);background:white;
+ border-radius:7px;padding:7px 9px;font-size:10px;color:var(--text);
+}
+.chart-wrap{height:220px;width:100%;position:relative}
+.chart-wrap svg{width:100%;height:100%;overflow:visible}
+.chart-grid{stroke:#e9eef5;stroke-width:1}
+.chart-line{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chart-area{fill:url(#areaFill)}
+.chart-labels{
+ display:flex;justify-content:space-between;
+ font-size:9px;color:var(--muted);margin-top:7px;
+}
+.legend{display:flex;gap:16px;font-size:10px;color:var(--muted)}
+.legend span:before{
+ content:"";display:inline-block;width:7px;height:7px;
+ border-radius:50%;background:var(--blue);margin-right:6px;
+}
+.legend .second:before{background:#9db9df}
+.bar-chart{
+ height:175px;display:flex;align-items:end;
+ justify-content:space-around;gap:13px;
+ padding:10px 4px 0;border-bottom:1px solid var(--border);
+}
+.bar-group{height:100%;display:flex;align-items:end;gap:4px;position:relative;flex:1}
+.bar{flex:1;border-radius:5px 5px 0 0;background:#9db9df;min-width:5px}
+.bar.dark{background:var(--blue)}
+.bar-labels{display:flex;justify-content:space-around;margin-top:10px;font-size:9px;color:var(--muted)}
+.table-card{padding:0;overflow:hidden;margin-bottom:20px}
+.table-head{padding:19px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.table-head h3{font-size:14px;margin:0}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th{
+ background:#f8fafc;text-align:left;padding:12px 19px;
+ font-size:9px;color:#7a8799;letter-spacing:.8px;
+ text-transform:uppercase;font-weight:750;
+}
+td{padding:15px 19px;border-top:1px solid var(--border);font-size:11px}
+td strong{font-size:11px}
+.muted{color:var(--muted)}
+.status{
+ display:inline-block;padding:5px 9px;border-radius:20px;
+ font-size:9px;font-weight:700;
+}
+.status.active{background:#e8f7f0;color:#14835f}
+.status.pending{background:#fff5e6;color:#b47724}
+.status.review{background:#edf4ff;color:#2870bd}
+.status.closed{background:#f0f2f5;color:#69778a}
+.activity-list{display:flex;flex-direction:column;gap:18px}
+.activity{display:flex;gap:12px;align-items:flex-start}
+.activity-icon{
+ width:32px;height:32px;flex:none;border-radius:9px;
+ display:grid;place-items:center;background:#edf5ff;color:var(--blue);
+}
+.activity strong{font-size:11px;display:block;margin:1px 0 4px}
+.activity p{font-size:10px;color:var(--muted);margin:0;line-height:1.5}
+.activity time{font-size:9px;color:#9aa6b5;display:block;margin-top:5px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.quick{
+ border:1px solid var(--border);background:white;
+ border-radius:10px;padding:16px;text-align:left;color:var(--text);
+}
+.quick:hover{border-color:#a8c9ef;background:#fafdff}
+.quick .q-icon{font-size:19px;color:var(--blue);margin-bottom:12px}
+.quick strong{font-size:11px;display:block}
+.quick small{font-size:9px;color:var(--muted);display:block;margin-top:5px}
+.section-title{font-size:15px;margin:27px 0 14px}
+.page-section{display:none}
+.page-section.active{display:block}
+.notice{
+ border:1px solid #d8e8fa;background:#f3f8ff;
+ border-radius:10px;padding:15px 17px;
+ font-size:11px;color:#315a85;line-height:1.6;margin-bottom:20px;
+}
+.empty-state{padding:40px;text-align:center;color:var(--muted);font-size:12px}
+.footer{font-size:10px;color:#9aa6b5;text-align:center;padding:25px}
+.mobile-overlay{display:none}
+@media(max-width:1100px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .layout-two{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+ .sidebar{transform:translateX(-100%);transition:.25s}
+ .sidebar.open{transform:translateX(0)}
+ .mobile-overlay.show{
+ display:block;position:fixed;inset:0;background:#07172c80;z-index:8
+ }
+ .main{margin-left:0;width:100%}
+ .topbar{height:64px;padding:0 16px}
+ .menu-btn{display:block}
+ .top-date{display:none}
+ .content{padding:23px 15px 35px}
+ .page-heading{align-items:flex-start}
+ h1{font-size:22px}
+ .page-heading .primary-btn{padding:10px;font-size:10px}
+ .stats{gap:10px}
+ .card{padding:15px}
+ .stat-value{font-size:23px}
+ .quick-grid{grid-template-columns:repeat(2,1fr)}
+ .top-actions{gap:8px}
+}
+@media(max-width:370px){
+ .stats{grid-template-columns:1fr}
+ .quick-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="brand-mark">PS</div>
+  <div><strong>PORT SHEPSTONE</strong><small>MALL MANAGEMENT</small></div>
+ </div>
+ <div class="nav-label">MAIN MENU</div>
+ <button class="nav-btn active" data-page="overview"><span class="nav-icon">▦</span>Overview</button>
+ <button class="nav-btn" data-page="operations"><span class="nav-icon">◫</span>Operations</button>
+ <button class="nav-btn" data-page="tenants"><span class="nav-icon">▤</span>Tenant Management</button>
+ <button class="nav-btn" data-page="marketing"><span class="nav-icon">✧</span>Marketing & Promotions</button>
+ <button class="nav-btn" data-page="events"><span class="nav-icon">▣</span>Events & Activities</button>
+ <button class="nav-btn" data-page="enquiries"><span class="nav-icon">✉</span>Enquiries</button>
+ <div class="nav-label">MANAGEMENT</div>
+ <button class="nav-btn" data-page="reports"><span class="nav-icon">▥</span>Reports & Analytics</button>
+ <button class="nav-btn" data-page="staff"><span class="nav-icon">♙</span>Staff & Access</button>
+ <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+ <div class="sidebar-bottom">
+  <div class="profile">
+   <div class="avatar">AD</div>
+   <div><strong>Administrator</strong><small>Management account</small></div>
+  </div>
+ </div>
+</aside>
+<div class="mobile-overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<main class="main">
+<header class="topbar">
+ <div class="top-left">
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <div class="breadcrumb">Management Portal&nbsp; / &nbsp;<strong id="crumb">Overview</strong></div>
+ </div>
+ <div class="top-actions">
+  <span class="top-date" id="today"></span>
+  <button class="icon-btn" title="Notifications" onclick="showNotice()">♧<span class="dot"></span></button>
+  <div class="avatar">AD</div>
+ </div>
+</header>
+
+<div class="content">
+<!-- OVERVIEW -->
+<section class="page-section active" id="overview">
+ <div class="page-heading">
+  <div><div class="eyebrow">MANAGEMENT OVERVIEW</div><h1>Good day, Administrator</h1>
+  <div class="subtitle">Welcome to your Port Shepstone Mall management workspace.</div></div>
+  <button class="primary-btn" onclick="showNotice()">＋ Create update</button>
+ </div>
+
+ <div class="notice">
+  <strong>Dashboard preview:</strong> This is a visual prototype using sample figures. Live mall information, user accounts and database connections have not yet been configured.
+ </div>
+
+ <div class="stats">
+  <div class="card"><div class="stat-top"><span class="stat-label">Shopping Centre Size</span><span class="stat-icon">⌂</span></div><div class="stat-value">23,890 <small style="font-size:12px;color:#718096">m²</small></div><div class="stat-foot">Total centre area</div></div>
+  <div class="card"><div class="stat-top"><span class="stat-label">Tenant Directory</span><span class="stat-icon">▤</span></div><div class="stat-value">—</div><div class="stat-foot">Tenant records to be connected</div></div>
+  <div class="card"><div class="stat-top"><span class="stat-label">Active Promotions</span><span class="stat-icon">✧</span></div><div class="stat-value">—</div><div class="stat-foot">Campaign data to be connected</div></div>
+  <div class="card"><div class="stat-top"><span class="stat-label">Open Enquiries</span><span class="stat-icon">✉</span></div><div class="stat-value">—</div><div class="stat-foot">Enquiry records to be connected</div></div>
+ </div>
+
+ <div class="layout-two">
+  <div class="card">
+   <div class="card-heading"><div><h3>Centre Performance</h3><p>Illustrative activity trend — not live data</p></div>
+   <select class="select"><option>Last 7 months</option><option>Last 30 days</option></select></div>
+   <div class="chart-wrap">
+    <svg viewBox="0 0 600 220" preserveAspectRatio="none">
+     <defs><linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2878d5" stop-opacity=".22"/><stop offset="100%" stop-color="#2878d5" stop-opacity="0"/></linearGradient></defs>
+     <path class="chart-grid" d="M0 35H600 M0 80H600 M0 125H600 M0 170H600"/>
+     <path class="chart-area" d="M0 157 C40 145 50 125 90 133 S145 105 180 119 S230 83 270 101 S320 64 360 83 S420 47 450 67 S510 33 540 50 S570 25 600 34 V200 H0Z"/>
+     <path class="chart-line" d="M0 157 C40 145 50 125 90 133 S145 105 180 119 S230 83 270 101 S320 64 360 83 S420 47 450 67 S510 33 540 50 S570 25 600 34"/>
+    </svg>
+   </div>
+   <div class="chart-labels"><span>JUN</span><span>JUL</span><span>AUG</span><span>SEP</span><span>OCT</span><span>NOV</span><span>DEC</span></div>
+  </div>
+  <div class="card">
+   <div class="card-heading"><div><h3>Operational Snapshot</h3><p>Management overview</p></div><span class="stat-icon">◈</span></div>
+   <div class="activity-list">
+    <div class="activity"><div class="activity-icon">▤</div><div><strong>Tenant management</strong><p>Maintain tenant details and directory information.</p></div></div>
+    <div class="activity"><div class="activity-icon">✧</div><div><strong>Marketing activities</strong><p>Manage campaigns and promotional content.</p></div></div>
+    <div class="activity"><div class="activity-icon">✉</div><div><strong>Customer enquiries</strong><p>Review and respond to incoming requests.</p></div></div>
+    <div class="activity"><div class="activity-icon">▥</div><div><strong>Reporting</strong><p>Monitor performance and operational records.</p></div></div>
+   </div>
+  </div>
+ </div>
+
+ <h3 class="section-title">Quick Access</h3>
+ <div class="quick-grid">
+  <button class="quick" onclick="go('tenants')"><div class="q-icon">▤</div><strong>Tenant Directory</strong><small>View and manage tenants</small></button>
+  <button class="quick" onclick="go('marketing')"><div class="q-icon">✧</div><strong>Promotions</strong><small>Manage mall campaigns</small></button>
+  <button class="quick" onclick="go('events')"><div class="q-icon">▣</div><strong>Events</strong><small>Manage mall activities</small></button>
+  <button class="quick" onclick="go('enquiries')"><div class="q-icon">✉</div><strong>Enquiries</strong><small>Review customer requests</small></button>
+  <button class="quick" onclick="go('reports')"><div class="q-icon">▥</div><strong>Reports</strong><small>View management reports</small></button>
+  <button class="quick" onclick="go('operations')"><div class="q-icon">◫</div><strong>Operations</strong><small>Operational workspace</small></button>
+ </div>
+</section>
+
+<!-- OTHER SECTIONS -->
+<section class="page-section" id="operations">
+ <div class="page-heading"><div><div class="eyebrow">CENTRE MANAGEMENT</div><h1>Operations</h1><div class="subtitle">Coordinate daily shopping centre operations.</div></div><button class="primary-btn" onclick="showNotice()">＋ New record</button></div>
+ <div class="stats">
+  <div class="card"><div class="stat-label">Maintenance Requests</div><div class="stat-value">—</div><div class="stat-foot">Awaiting database connection</div></div>
+  <div class="card"><div class="stat-label">Incident Reports</div><div class="stat-value">—</div><div class="stat-foot">Awaiting database connection</div></div>
+  <div class="card"><div class="stat-label">Operational Tasks</div><div class="stat-value">—</div><div class="stat-foot">Awaiting database connection</div></div>
+  <div class="card"><div class="stat-label">Facility Records</div><div class="stat-value">—</div><div class="stat-foot">Awaiting database connection</div></div>
+ </div>
+ <div class="card"><h3>Operations Workspace</h3><p class="subtitle">A central place for maintenance, incidents, cleaning schedules, security reports and facility management.</p></div>
+</section>
+
+<section class="page-section" id="tenants">
+ <div class="page-heading"><div><div class="eyebrow">BUSINESS DIRECTORY</div><h1>Tenant Management</h1><div class="subtitle">Manage shopping centre tenant information.</div></div><button class="primary-btn" onclick="showNotice()">＋ Add tenant</button></div>
+ <div class="notice">Tenant information and records will appear here once the management database is connected.</div>
+ <div class="card table-card"><div class="table-head"><h3>Tenant Directory</h3><input class="select" placeholder="Search tenants..." oninput="filterTable(this,'tenantTable')"></div><div class="table-wrap"><table id="tenantTable"><thead><tr><th>Business</th><th>Category</th><th>Unit</th><th>Status</th></tr></thead><tbody><tr><td colspan="4" class="muted">No tenant records connected yet.</td></tr></tbody></table></div></div>
+</section>
+
+<section class="page-section" id="marketing">
+ <div class="page-heading"><div><div class="eyebrow">BRAND & COMMUNICATION</div><h1>Marketing & Promotions</h1><div class="subtitle">Manage promotional campaigns and mall announcements.</div></div><button class="primary-btn" onclick="showNotice()">＋ New campaign</button></div>
+ <div class="stats">
+  <div class="card"><div class="stat-label">Campaigns</div><div class="stat-value">—</div><div class="stat-foot">Campaign records</div></div>
+  <div class="card"><div class="stat-label">Active Promotions</div><div class="stat-value">—</div><div class="stat-foot">Promotion records</div></div>
+  <div class="card"><div class="stat-label">Announcements</div><div class="stat-value">—</div><div class="stat-foot">Communication records</div></div>
+  <div class="card"><div class="stat-label">Media Library</div><div class="stat-value">—</div><div class="stat-foot">Images and videos</div></div>
+ </div>
+ <div class="card"><h3>Campaign Workspace</h3><p class="subtitle">Create and manage campaigns, promotional banners, announcements and marketing media.</p></div>
+</section>
+
+<section class="page-section" id="events">
+ <div class="page-heading"><div><div class="eyebrow">CENTRE ACTIVITIES</div><h1>Events & Activities</h1><div class="subtitle">Plan and coordinate shopping centre events.</div></div><button class="primary-btn" onclick="showNotice()">＋ Add event</button></div>
+ <div class="card"><h3>Event Calendar</h3><p class="subtitle">Upcoming mall events, activations, community activities and special occasions will be managed here.</p></div>
+</section>
+
+<section class="page-section" id="enquiries">
+ <div class="page-heading"><div><div class="eyebrow">CUSTOMER SERVICE</div><h1>Enquiries</h1><div class="subtitle">Manage messages and customer requests.</div></div><button class="secondary-btn" onclick="showNotice()">Export records</button></div>
+ <div class="stats">
+  <div class="card"><div class="stat-label">Total enquiries</div><div class="stat-value">—</div></div>
+  <div class="card"><div class="stat-label">New enquiries</div><div class="stat-value">—</div></div>
+  <div class="card"><div class="stat-label">In progress</div><div class="stat-value">—</div></div>
+  <div class="card"><div class="stat-label">Resolved</div><div class="stat-value">—</div></div>
+ </div>
+ <div class="card table-card"><div class="table-head"><h3>Enquiry Register</h3></div><div class="table-wrap"><table><thead><tr><th>Reference</th><th>Customer</th><th>Subject</th><th>Date</th><th>Status</th></tr></thead><tbody><tr><td colspan="5" class="muted">No enquiry records connected yet.</td></tr></tbody></table></div></div>
+</section>
+
+<section class="page-section" id="reports">
+ <div class="page-heading"><div><div class="eyebrow">BUSINESS INTELLIGENCE</div><h1>Reports & Analytics</h1><div class="subtitle">Management reporting and performance monitoring.</div></div><button class="secondary-btn" onclick="window.print()">Print preview</button></div>
+ <div class="notice">Charts below are illustrative design elements. Real reporting requires verified operational data.</div>
+ <div class="layout-two">
+  <div class="card"><div class="card-heading"><div><h3>Monthly Activity</h3><p>Illustrative data only</p></div></div><div class="bar-chart"><div class="bar-group"><div class="bar" style="height:45%"></div><div class="bar dark" style="height:60%"></div></div><div class="bar-group"><div class="bar" style="height:55%"></div><div class="bar dark" style="height:72%"></div></div><div class="bar-group"><div class="bar" style="height:50%"></div><div class="bar dark" style="height:66%"></div></div><div class="bar-group"><div class="bar" style="height:65%"></div><div class="bar dark" style="height:85%"></div></div><div class="bar-group"><div class="bar" style="height:58%"></div><div class="bar dark" style="height:76%"></div></div><div class="bar-group"><div class="bar" style="height:72%"></div><div class="bar dark" style="height:90%"></div></div></div><div class="bar-labels"><span>JUL</span><span>AUG</span><span>SEP</span><span>OCT</span><span>NOV</span><span>DEC</span></div></div>
+  <div class="card"><h3>Reporting Categories</h3><div class="activity-list" style="margin-top:20px"><div class="activity"><div class="activity-icon">▤</div><div><strong>Tenant reports</strong><p>Tenant directory and occupancy records.</p></div></div><div class="activity"><div class="activity-icon">◫</div><div><strong>Operations reports</strong><p>Maintenance and facility activity.</p></div></div><div class="activity"><div class="activity-icon">✉</div><div><strong>Customer reports</strong><p>Enquiry and service records.</p></div></div></div></div>
+ </div>
+</section>
+
+<section class="page-section" id="staff">
+ <div class="page-heading"><div><div class="eyebrow">ACCESS CONTROL</div><h1>Staff & Access</h1><div class="subtitle">Manage management team accounts and permissions.</div></div><button class="primary-btn" onclick="showNotice()">＋ Invite staff</button></div>
+ <div class="notice">Staff accounts, permissions and secure sign-in are not yet configured. Do not use this prototype to manage real staff access.</div>
+ <div class="card"><h3>Access Management</h3><p class="subtitle">Planned roles include administrator, centre manager, marketing, operations and customer service.</p></div>
+</section>
+
+<section class="page-section" id="settings">
+ <div class="page-heading"><div><div class="eyebrow">SYSTEM CONFIGURATION</div><h1>Settings</h1><div class="subtitle">Management portal configuration.</div></div></div>
+ <div class="card"><h3>Portal Information</h3><p class="subtitle">Port Shepstone Mall Management Portal</p><p class="subtitle">System status: Visual prototype</p><p class="subtitle">Authentication: Not yet configured</p><p class="subtitle">Database: Not yet connected</p></div>
+</section>
+
+<div class="footer">PORT SHEPSTONE MALL · MANAGEMENT PORTAL · PRIVATE WORKSPACE</div>
+</div>
+</main>
+</div>
+<script>
+const labels={
+ overview:"Overview",operations:"Operations",tenants:"Tenant Management",
+ marketing:"Marketing & Promotions",events:"Events & Activities",
+ enquiries:"Enquiries",reports:"Reports & Analytics",
+ staff:"Staff & Access",settings:"Settings"
+};
+function go(page){
+ document.querySelectorAll(".page-section").forEach(s=>s.classList.remove("active"));
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+ const target=document.getElementById(page);
+ if(target)target.classList.add("active");
+ const btn=document.querySelector('[data-page="'+page+'"]');
+ if(btn)btn.classList.add("active");
+ document.getElementById("crumb").textContent=labels[page]||"Overview";
+ document.getElementById("sidebar").classList.remove("open");
+ document.getElementById("overlay").classList.remove("show");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+ btn.addEventListener("click",()=>go(btn.dataset.page));
+});
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+function showNotice(){
+ alert("This is currently a design prototype. Database connections, secure staff access and working management actions will be implemented in the next development stages.");
+}
+function filterTable(input,id){
+ const q=input.value.toLowerCase();
+ document.querySelectorAll("#"+id+" tbody tr").forEach(row=>{
+ row.style.display=row.innerText.toLowerCase().includes(q)?"":"none";
+ });
+}
+document.getElementById("today").textContent=
+ new Intl.DateTimeFormat("en-ZA",{day:"numeric",month:"short",year:"numeric"}).format(new Date());
+</script>
+</body>
+</html>
