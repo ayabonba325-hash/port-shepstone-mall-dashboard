@@ -321,40 +321,121 @@ td{padding:15px 16px;border-top:1px solid var(--line);font-size:11px;color:#5664
   <div class="panel"><div class="panel-title">Portal configuration</div><div class="info-row"><span>Portal name</span><strong>PSM Executive Control Centre</strong></div><div class="info-row"><span>Organisation</span><strong>Port Shepstone Mall</strong></div><div class="info-row"><span>Centre area</span><strong>23,890 m²</strong></div><div class="info-row"><span>Authentication</span><strong>Not configured</strong></div><div class="info-row"><span>Database connection</span><strong>Not configured</strong></div><div class="info-row"><span>Portal version</span><strong>Design preview 1.0</strong></div></div>
 </section>
 </div>
-<footer class="footer"><span>© <span id="year"></span> <strong>Port Shepstone Mall</strong> · Management Portal</span><span>Executive Control Centre · Preview interface</span></footer>
+
+<footer class="footer">
+<span>© <span id="year"></span> <strong>Port Shepstone Mall</strong> · Management Portal</span>
+<span>Executive Control Centre · Preview interface</span>
+</footer>
 </main>
 </div>
+
 <script>
 const pageNames={
- overview:"Dashboard",operations:"Centre Operations",tenants:"Tenant Directory",
- leasing:"Leasing",marketing:"Marketing",events:"Events & Activities",
- enquiries:"Customer Enquiries",reports:"Reports",staff:"Staff & Permissions",settings:"System Settings"
+ overview:"Dashboard",
+ operations:"Centre Operations",
+ tenants:"Tenant Directory",
+ leasing:"Leasing",
+ marketing:"Marketing",
+ events:"Events & Activities",
+ enquiries:"Customer Enquiries",
+ reports:"Reports",
+ staff:"Staff & Permissions",
+ settings:"System Settings"
 };
-function goTo(page){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+
+// Display a dashboard page and optionally add it to browser history.
+function goTo(page, fromHistory=false){
+ if(!pageNames[page]) return;
+
+ if(!fromHistory){
+  history.pushState({page:page},"","#"+page);
+ }
+
+ document.querySelectorAll(".page").forEach(p=>{
+  p.classList.remove("active");
+ });
+
+ document.querySelectorAll(".nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+
  const target=document.getElementById("page-"+page);
- if(target)target.classList.add("active");
- document.getElementById("crumb").textContent=pageNames[page]||"Dashboard";
+
+ if(target){
+  target.classList.add("active");
+ }
+
+ document.getElementById("crumb").textContent=pageNames[page];
  document.getElementById("sidebar").classList.remove("open");
+
  window.scrollTo({top:0,behavior:"smooth"});
 }
-document.querySelectorAll(".nav button").forEach(button=>{
- button.addEventListener("click",()=>goTo(button.dataset.page));
+
+// Handle Android phone Back and browser Back/Forward.
+window.addEventListener("popstate",function(event){
+ let page=event.state && event.state.page;
+
+ // Also support opening a dashboard section directly using its URL.
+ if(!page){
+  page=location.hash.replace("#","");
+ }
+
+ if(!pageNames[page]){
+  page="overview";
+ }
+
+ goTo(page,true);
 });
+
+// Restore the correct page when the dashboard is opened or refreshed.
+const initialPage=location.hash.replace("#","");
+
+if(pageNames[initialPage]){
+ history.replaceState({page:initialPage},"","#"+initialPage);
+ goTo(initialPage,true);
+}else{
+ history.replaceState({page:"overview"},"","#overview");
+ goTo("overview",true);
+}
+
+// Sidebar navigation.
+document.querySelectorAll(".nav button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  goTo(button.dataset.page);
+ });
+});
+
+// Mobile menu.
 document.getElementById("menuToggle").addEventListener("click",()=>{
  document.getElementById("sidebar").classList.toggle("open");
 });
+
+// Preview notice.
 function showNotice(){
  alert("This is currently a visual design preview. Database, secure staff login and management actions will be developed and tested before the portal is used for real mall operations.");
 }
+
+// Tenant search.
 function filterTenants(){
  const query=document.getElementById("tenantSearch").value.toLowerCase();
  const rows=document.querySelectorAll("#tenantRows tr");
- rows.forEach(row=>row.style.display=row.textContent.toLowerCase().includes(query)?"":"none");
+
+ rows.forEach(row=>{
+  row.style.display=row.textContent.toLowerCase().includes(query)?"":"none";
+ });
 }
+
+// Date and footer year.
 const now=new Date();
-document.getElementById("today").textContent=now.toLocaleDateString("en-ZA",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+
+document.getElementById("today").textContent=
+ now.toLocaleDateString("en-ZA",{
+  weekday:"short",
+  day:"numeric",
+  month:"short",
+  year:"numeric"
+});
+
 document.getElementById("year").textContent=now.getFullYear();
 </script>
 </body>
