@@ -39,9 +39,14 @@ button{font:inherit}
   display:flex;align-items:center;gap:12px;
 }
 .brand-mark{
-  width:48px;height:48px;border:1px solid var(--gold);
-  color:var(--gold-light);display:grid;place-items:center;
-  font-family:Georgia,serif;font-size:22px;letter-spacing:-2px;
+  width:52px;height:52px;flex-shrink:0;
+  background:#fff;border:1px solid rgba(201,164,92,.65);
+  border-radius:7px;display:grid;place-items:center;overflow:hidden;
+  padding:4px;
+}
+.brand-mark img{
+  display:block;width:100%;height:100%;
+  object-fit:contain;
 }
 .brand-name{font-family:Georgia,serif;font-size:16px;letter-spacing:1.5px}
 .brand-sub{font-size:9px;color:var(--gold-light);letter-spacing:2px;margin-top:3px}
@@ -190,8 +195,13 @@ td{padding:15px 16px;border-top:1px solid var(--line);font-size:11px;color:#5664
 <div class="app">
 <aside class="sidebar" id="sidebar">
   <div class="brand">
-    <div class="brand-mark">PSM</div>
-    <div><div class="brand-name">PORT SHEPSTONE</div><div class="brand-sub">MALL MANAGEMENT</div></div>
+    <div class="brand-mark">
+      <img src="assets/logo.png" alt="Port Shepstone Mall logo">
+    </div>
+    <div>
+      <div class="brand-name">PORT SHEPSTONE</div>
+      <div class="brand-sub">MALL MANAGEMENT</div>
+    </div>
   </div>
   <div class="nav-label">MAIN MENU</div>
   <nav class="nav">
@@ -343,7 +353,6 @@ const pageNames={
  settings:"System Settings"
 };
 
-// Display a dashboard page and optionally add it to browser history.
 function goTo(page, fromHistory=false){
  if(!pageNames[page]) return;
 
@@ -371,11 +380,9 @@ function goTo(page, fromHistory=false){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-// Handle Android phone Back and browser Back/Forward.
 window.addEventListener("popstate",function(event){
  let page=event.state && event.state.page;
 
- // Also support opening a dashboard section directly using its URL.
  if(!page){
   page=location.hash.replace("#","");
  }
@@ -387,7 +394,6 @@ window.addEventListener("popstate",function(event){
  goTo(page,true);
 });
 
-// Restore the correct page when the dashboard is opened or refreshed.
 const initialPage=location.hash.replace("#","");
 
 if(pageNames[initialPage]){
@@ -398,24 +404,20 @@ if(pageNames[initialPage]){
  goTo("overview",true);
 }
 
-// Sidebar navigation.
 document.querySelectorAll(".nav button").forEach(button=>{
  button.addEventListener("click",()=>{
   goTo(button.dataset.page);
  });
 });
 
-// Mobile menu.
 document.getElementById("menuToggle").addEventListener("click",()=>{
  document.getElementById("sidebar").classList.toggle("open");
 });
 
-// Preview notice.
 function showNotice(){
  alert("This is currently a visual design preview. Database, secure staff login and management actions will be developed and tested before the portal is used for real mall operations.");
 }
 
-// Tenant search.
 function filterTenants(){
  const query=document.getElementById("tenantSearch").value.toLowerCase();
  const rows=document.querySelectorAll("#tenantRows tr");
@@ -425,7 +427,6 @@ function filterTenants(){
  });
 }
 
-// Date and footer year.
 const now=new Date();
 
 document.getElementById("today").textContent=
