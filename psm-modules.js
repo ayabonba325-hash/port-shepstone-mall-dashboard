@@ -61,7 +61,76 @@ function renderReports(){if(!$('reportSummary'))return;$('rpTenants').textConten
 
 function installStaff(){const p=$('page-staff');p.innerHTML=`<div class="page-heading"><div><div class="eyebrow">Access administration</div><h1>Staff & Permissions</h1><div class="subtitle">Review authorised users and invite staff securely.</div></div><button class="btn btn-gold" id="inviteStaff">+ Invite staff</button></div><div id="staffMessage" class="module-message"></div><div class="stats">${stat('REGISTERED USERS','stTotal')}${stat('OWNERS','stOwners')}${stat('MANAGERS','stManagers')}${stat('STAFF','stStaff')}</div><div class="panel"><div class="panel-title">Staff access register</div>${tableMarkup('staffRows',['Name','Access level','Account ID'])}</div><p class="subtitle" style="margin-top:10px">Invitations are sent through a server-side Supabase Edge Function. The service-role key is never stored in this dashboard.</p>`;$('inviteStaff').onclick=openInvite;}
 async function loadStaff(){const {data,error}=await supabase.from('profiles').select('id,full_name,role').order('full_name',{ascending:true});if(error){staff=[];msg('staffMessage','Could not load staff: '+error.message,'error');}else staff=data||[];const body=$('staffRows');if(!body)return;body.innerHTML=staff.length?staff.map(r=>`<tr><td><strong class="record-name">${esc(r.full_name||'Unnamed user')}</strong></td><td>${statusPill(r.role||'staff')}</td><td><span class="record-sub">${esc(r.id)}</span></td></tr>`).join(''):`<tr><td colspan="3" class="loading-row">No staff profiles found.</td></tr>`;$('stTotal').textContent=staff.length;$('stOwners').textContent=staff.filter(x=>x.role==='owner').length;$('stManagers').textContent=staff.filter(x=>x.role==='manager').length;$('stStaff').textContent=staff.filter(x=>x.role==='staff').length;}
-function openInvite(){const allowed=currentRole==='owner'?['staff','manager','owner']:['staff'];const m=makeModal('staffModal','Invite a team member',[{name:'full_name',label:'Full name',required:true,maxLength:150,full:true},{name:'email',label:'Email address',type:'email',required:true,maxLength:200,full:true},{name:'role',label:'Access level',type:'select',options:allowed,value:'staff'}]);m.form.onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(m.form));const {data,error}=await supabase.functions.invoke('invite-staff',{body:{full_name:d.full_name.trim(),email:d.email.trim(),role:d.role}});if(error){msg('staffMessage','Invitation failed. Confirm the invite-staff Edge Function is deployed and its secrets are configured. '+error.message,'error');return;}m.close();msg('staffMessage','Invitation request completed. Check the recipient’s email and the staff register.','success');loadStaff();};}
+function openInvite(){
+  const allowed = currentRole === 'owner'
+    ? ['staff','manager']
+    : ['staff'];
+
+  const m = makeModal('staffModal','Invite a team member',[
+    {name:'full_name',label:'Full name',required:true,maxLength:150,full:true},
+    {name:'email',label:'Email address',type:'email',required:true,maxLength:200,full:true},
+    {name:'role',label:'Access level',type:'select',options:allowed,value:'staff'}
+  ]);
+
+  m.form.onsubmit = async (e) => {
+    e.preventDefault();
+
+    const d = Object.fromEntries(new FormData(m.form));
+
+    const {data: authData, error: authError} =
+      await supabase.auth.getSession();
+
+    const session = authData?.session;
+
+    if (authError || !session?.access_token) {
+      msg('staffMessage','Your login session is missing or expired. Please log in again.','error');
+      return;
+    }
+
+    const {data, error} = await supabase.functions.invoke('invite-staff',{
+      body:{
+        full_name:d.full_name.trim(),
+        email:d.email.trim(),
+        role:d.role
+      },
+      headers:{
+        Authorization:`Bearer ${session.access_token}`
+      }
+    });
+
+    if (error) {
+      let detail = error.message || 'Unknown function error.';
+
+      if (error.context && typeof error.context.clone === 'function') {
+        const response = error.context;
+        const raw = await response.clone().text();
+
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            detail = parsed.error || parsed.message || raw;
+          } catch {
+            detail = raw;
+          }
+        }
+
+        detail = `HTTP ${response.status}: ${detail}`;
+      }
+
+      msg('staffMessage','Invitation failed: '+detail,'error');
+      return;
+    }
+
+    if (data?.success !== true) {
+      msg('staffMessage',data?.error || 'The invitation was not confirmed by the server.','error');
+      return;
+    }
+
+    m.close();
+    msg('staffMessage','Staff invitation sent successfully. Check the recipient email.','success');
+    loadStaff();
+  };
+}
 
 async function getUserRole(){const {data:{session}}=await supabase.auth.getSession();if(!session)return;currentUser=session.user;const {data}=await supabase.from('profiles').select('role').eq('id',session.user.id).single();currentRole=data?.role||'staff';}
 async function loadReportSourceData(){const results=await Promise.all([supabase.from('tenants').select('id,business_name,category,unit_number,contact_person,email,phone,lease_status'),supabase.from('leasing_applications').select('id,applicant_name,business_name,status,created_at'),supabase.from('events').select('id,title,description,location,starts_at,ends_at,status')]);tenants=results[0].data||[];leasing=results[1].data||[];events=results[2].data||[];if(results.some(r=>r.error))msg('reportMessage','Some report data could not be loaded. Check the relevant module connection before relying on the summary.','error');}
