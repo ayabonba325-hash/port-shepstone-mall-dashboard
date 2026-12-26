@@ -1,1 +1,256 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081525">
+<title>Management Login | Port Shepstone Mall</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background:
+    linear-gradient(120deg, rgba(5,15,29,.96), rgba(8,28,48,.84)),
+    url("assets/mall-hero.jpg") center/cover fixed;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 430px;
+  background: rgba(12,29,48,.96);
+  border: 1px solid rgba(205,169,103,.28);
+  border-radius: 22px;
+  padding: 38px 30px;
+  box-shadow: 0 25px 80px rgba(0,0,0,.4);
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.brand img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  background: white;
+  border-radius: 15px;
+  padding: 7px;
+  margin-bottom: 17px;
+}
+
+.brand h1 {
+  font-size: 21px;
+  letter-spacing: 1px;
+}
+
+.brand p {
+  color: #b5c1ce;
+  font-size: 12px;
+  margin-top: 8px;
+  letter-spacing: 2px;
+}
+
+.gold-line {
+  width: 48px;
+  height: 3px;
+  background: #c9a66b;
+  margin: 23px auto;
+  border-radius: 5px;
+}
+
+h2 {
+  font-size: 23px;
+  margin-bottom: 9px;
+}
+
+.description {
+  color: #aab8c7;
+  font-size: 13px;
+  line-height: 1.6;
+  margin-bottom: 27px;
+}
+
+label {
+  display: block;
+  font-size: 12px;
+  color: #d7dfE8;
+  margin-bottom: 9px;
+}
+
+input {
+  width: 100%;
+  padding: 15px;
+  border-radius: 9px;
+  border: 1px solid #33485e;
+  background: #091a2c;
+  color: white;
+  font-size: 14px;
+  outline: none;
+  margin-bottom: 20px;
+}
+
+input:focus {
+  border-color: #c9a66b;
+}
+
+button {
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 9px;
+  background: #c9a66b;
+  color: #081525;
+  font-weight: bold;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+#message {
+  margin-top: 17px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  color: #f0c47d;
+  overflow-wrap: anywhere;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 30px;
+  color: #8495a7;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="login-card">
+
+  <div class="brand">
+    <img src="assets/logo.png" alt="Port Shepstone Mall logo">
+    <h1>PORT SHEPSTONE MALL</h1>
+    <p>MANAGEMENT PORTAL</p>
+    <div class="gold-line"></div>
+  </div>
+
+  <h2>Welcome back</h2>
+
+  <p class="description">
+    Sign in using your authorised management account
+    to access the Executive Control Centre.
+  </p>
+
+  <form id="loginForm">
+
+    <label for="email">Email address</label>
+    <input
+      type="email"
+      id="email"
+      placeholder="Enter your email"
+      autocomplete="username"
+      required
+    >
+
+    <label for="password">Password</label>
+    <input
+      type="password"
+      id="password"
+      placeholder="Enter your password"
+      autocomplete="current-password"
+      required
+    >
+
+    <button type="submit" id="loginButton">
+      Sign In to Management Portal
+    </button>
+
+    <div id="message" role="status"></div>
+
+  </form>
+
+  <div class="footer">
+    PORT SHEPSTONE MALL<br>
+    SECURE MANAGEMENT ACCESS
+  </div>
+
+</div>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const form = document.getElementById('loginForm');
+const button = document.getElementById('loginButton');
+const message = document.getElementById('message');
+
+const { data: { session } } = await supabase.auth.getSession();
+
+if (session) {
+  window.location.replace('index.html');
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
+  button.disabled = true;
+  button.textContent = 'Signing in...';
+  message.textContent = '';
+
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', data.user.id)
+      .single();
+
+    if (profileError || !profile ||
+        !['owner', 'manager', 'staff'].includes(profile.role)) {
+      await supabase.auth.signOut();
+      throw new Error('This account is not authorised for mall management.');
+    }
+
+    window.location.replace('index.html');
+
+  } catch (error) {
+    message.textContent = error.message ||
+      'Unable to sign in. Please try again.';
+
+    button.disabled = false;
+    button.textContent = 'Sign In to Management Portal';
+  }
+});
+</script>
+
+</body>
+</html>
