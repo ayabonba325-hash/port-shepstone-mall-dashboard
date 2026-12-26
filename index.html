@@ -108,5 +108,6 @@ async function protectDashboard(){try{const {data:{session},error}=await supabas
 $("logoutButton").addEventListener("click",async()=>{const b=$("logoutButton");b.disabled=true;b.textContent="Signing out...";await supabase.auth.signOut();window.location.replace("login.html")});
 protectDashboard();
 </script>
+  <script type="module" src="./psm-modules.js"></script>
 </body>
 </html>
