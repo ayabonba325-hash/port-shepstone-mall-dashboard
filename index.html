@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#081525">
 <title>PSM | Executive Control Centre</title>
+
 <style>
 :root{
   --navy:#081525;
@@ -21,158 +22,532 @@
   --green:#25856b;
   --shadow:0 12px 35px rgba(15,31,50,.07);
 }
+
 *{box-sizing:border-box}
+
 body{
-  margin:0;background:var(--paper);color:var(--ink);
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
   font-family:Inter,"Segoe UI",Arial,sans-serif;
-  font-size:14px;line-height:1.5;
+  font-size:14px;
+  line-height:1.5;
+  visibility:hidden;
 }
+
 button{font:inherit}
+
 .app{min-height:100vh;display:flex}
+
 .sidebar{
-  width:250px;flex-shrink:0;background:var(--navy);color:#fff;
-  min-height:100vh;padding:25px 17px 20px;display:flex;flex-direction:column;
-  position:fixed;inset:0 auto 0 0;z-index:20;
+  width:250px;
+  flex-shrink:0;
+  background:var(--navy);
+  color:#fff;
+  min-height:100vh;
+  padding:25px 17px 20px;
+  display:flex;
+  flex-direction:column;
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:20;
 }
+
 .brand{
-  padding:5px 10px 27px;border-bottom:1px solid rgba(255,255,255,.11);
-  display:flex;align-items:center;gap:12px;
+  padding:5px 10px 27px;
+  border-bottom:1px solid rgba(255,255,255,.11);
+  display:flex;
+  align-items:center;
+  gap:12px;
 }
+
 .brand-mark{
-  width:52px;height:52px;flex-shrink:0;
-  background:#fff;border:1px solid rgba(201,164,92,.65);
-  border-radius:7px;display:grid;place-items:center;overflow:hidden;
+  width:52px;
+  height:52px;
+  flex-shrink:0;
+  background:#fff;
+  border:1px solid rgba(201,164,92,.65);
+  border-radius:7px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
   padding:4px;
 }
+
 .brand-mark img{
-  display:block;width:100%;height:100%;
+  display:block;
+  width:100%;
+  height:100%;
   object-fit:contain;
 }
-.brand-name{font-family:Georgia,serif;font-size:16px;letter-spacing:1.5px}
-.brand-sub{font-size:9px;color:var(--gold-light);letter-spacing:2px;margin-top:3px}
-.nav-label{font-size:9px;letter-spacing:2px;color:#7f91a7;margin:27px 11px 10px}
+
+.brand-name{
+  font-family:Georgia,serif;
+  font-size:16px;
+  letter-spacing:1.5px;
+}
+
+.brand-sub{
+  font-size:9px;
+  color:var(--gold-light);
+  letter-spacing:2px;
+  margin-top:3px;
+}
+
+.nav-label{
+  font-size:9px;
+  letter-spacing:2px;
+  color:#7f91a7;
+  margin:27px 11px 10px;
+}
+
 .nav{display:grid;gap:5px}
+
 .nav button{
-  display:flex;align-items:center;gap:13px;width:100%;border:0;
-  color:#b9c5d2;background:transparent;padding:12px 13px;
-  border-radius:7px;text-align:left;cursor:pointer;font-size:13px;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  width:100%;
+  border:0;
+  color:#b9c5d2;
+  background:transparent;
+  padding:12px 13px;
+  border-radius:7px;
+  text-align:left;
+  cursor:pointer;
+  font-size:13px;
   transition:.2s;
 }
-.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+
+.nav button:hover{
+  background:rgba(255,255,255,.07);
+  color:#fff;
+}
+
 .nav button.active{
-  color:#fff;background:linear-gradient(90deg,rgba(201,164,92,.22),rgba(201,164,92,.07));
-  border-left:3px solid var(--gold);padding-left:10px;
+  color:#fff;
+  background:linear-gradient(90deg,rgba(201,164,92,.22),rgba(201,164,92,.07));
+  border-left:3px solid var(--gold);
+  padding-left:10px;
 }
-.nav-icon{width:19px;text-align:center;color:var(--gold-light);font-size:16px}
-.sidebar-bottom{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding:18px 8px 0}
+
+.nav-icon{
+  width:19px;
+  text-align:center;
+  color:var(--gold-light);
+  font-size:16px;
+}
+
+.sidebar-bottom{
+  margin-top:auto;
+  border-top:1px solid rgba(255,255,255,.12);
+  padding:18px 8px 0;
+}
+
 .profile{display:flex;align-items:center;gap:10px}
+
 .avatar{
-  width:35px;height:35px;border-radius:50%;display:grid;place-items:center;
-  background:#d5b77c;color:#17263a;font-weight:700;font-size:12px;
+  width:35px;
+  height:35px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#d5b77c;
+  color:#17263a;
+  font-weight:700;
+  font-size:12px;
 }
-.profile strong{display:block;font-size:12px;font-weight:600}
-.profile small{color:#8fa0b3;font-size:10px}
-.main{margin-left:250px;width:calc(100% - 250px);min-width:0}
+
+.profile strong{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+}
+
+.profile small{
+  color:#8fa0b3;
+  font-size:10px;
+}
+
+.main{
+  margin-left:250px;
+  width:calc(100% - 250px);
+  min-width:0;
+}
+
 .topbar{
-  height:72px;background:#fff;border-bottom:1px solid var(--line);
-  display:flex;align-items:center;justify-content:space-between;
-  padding:0 34px;position:sticky;top:0;z-index:10;
+  height:72px;
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 34px;
+  position:sticky;
+  top:0;
+  z-index:10;
 }
+
 .top-left{display:flex;align-items:center;gap:14px}
-.menu-toggle{display:none;border:0;background:none;font-size:22px;color:var(--ink)}
+
+.menu-toggle{
+  display:none;
+  border:0;
+  background:none;
+  font-size:22px;
+  color:var(--ink);
+}
+
 .breadcrumb{font-size:12px;color:var(--muted)}
 .breadcrumb strong{color:var(--ink);font-weight:650}
+
 .top-right{display:flex;align-items:center;gap:20px}
+
 .date{font-size:11px;color:var(--muted)}
-.status{font-size:11px;color:var(--green);display:flex;align-items:center;gap:7px}
-.status:before{content:"";width:7px;height:7px;border-radius:50%;background:#35a47e}
-.top-avatar{width:34px;height:34px;border-radius:50%;background:var(--navy2);color:#fff;display:grid;place-items:center;font-size:11px}
+
+.status{
+  font-size:11px;
+  color:var(--green);
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+
+.status:before{
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#35a47e;
+}
+
+.top-avatar{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:var(--navy2);
+  color:#fff;
+  display:grid;
+  place-items:center;
+  font-size:11px;
+}
+
 .content{max-width:1500px;margin:auto;padding:30px 34px 55px}
+
 .page{display:none}
 .page.active{display:block}
-.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:23px}
-.eyebrow{color:#a27d3c;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
-h1{font-size:27px;letter-spacing:-.8px;margin:5px 0 3px;color:var(--navy);font-weight:700}
+
+.page-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:23px;
+}
+
+.eyebrow{
+  color:#a27d3c;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+h1{
+  font-size:27px;
+  letter-spacing:-.8px;
+  margin:5px 0 3px;
+  color:var(--navy);
+  font-weight:700;
+}
+
 .subtitle{color:var(--muted);font-size:12px}
+
 .btn{
-  border:1px solid var(--line);background:#fff;color:var(--ink);
-  border-radius:6px;padding:10px 14px;font-size:11px;font-weight:650;cursor:pointer;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--ink);
+  border-radius:6px;
+  padding:10px 14px;
+  font-size:11px;
+  font-weight:650;
+  cursor:pointer;
 }
-.btn-gold{background:var(--gold);border-color:var(--gold);color:#17263a}
+
+.btn-gold{
+  background:var(--gold);
+  border-color:var(--gold);
+  color:#17263a;
+}
+
 .btn:hover{filter:brightness(.97)}
+
 .hero{
-  min-height:220px;border-radius:10px;overflow:hidden;position:relative;
-  background:linear-gradient(100deg,rgba(5,18,33,.97),rgba(8,25,44,.86) 52%,rgba(8,25,44,.36)),
-  url("assets/mall-hero.jpg") center/cover;
-  padding:31px 34px;color:#fff;display:flex;align-items:center;
-  box-shadow:var(--shadow);margin-bottom:22px;
+  min-height:220px;
+  border-radius:10px;
+  overflow:hidden;
+  position:relative;
+  background:
+    linear-gradient(100deg,rgba(5,18,33,.97),rgba(8,25,44,.86) 52%,rgba(8,25,44,.36)),
+    url("assets/mall-hero.jpg") center/cover;
+  padding:31px 34px;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  box-shadow:var(--shadow);
+  margin-bottom:22px;
 }
+
 .hero:after{
-  content:"";position:absolute;right:7%;top:-70px;width:300px;height:300px;
-  border:1px solid rgba(218,185,119,.2);border-radius:50%;
+  content:"";
+  position:absolute;
+  right:7%;
+  top:-70px;
+  width:300px;
+  height:300px;
+  border:1px solid rgba(218,185,119,.2);
+  border-radius:50%;
   box-shadow:0 0 0 28px rgba(218,185,119,.035),0 0 0 58px rgba(218,185,119,.025);
 }
+
 .hero-content{position:relative;z-index:1;max-width:580px}
-.hero-kicker{color:var(--gold-light);font-size:10px;letter-spacing:2.5px;text-transform:uppercase}
-.hero h2{font-family:Georgia,serif;font-size:32px;line-height:1.15;font-weight:400;margin:12px 0}
-.hero p{color:#c6d0dc;font-size:12px;margin:0 0 18px}
-.hero .btn{background:var(--gold);border-color:var(--gold);color:var(--navy);padding:10px 17px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:21px}
-.stat{
-  background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;
-  box-shadow:0 3px 14px rgba(15,31,50,.025);min-height:112px;
+
+.hero-kicker{
+  color:var(--gold-light);
+  font-size:10px;
+  letter-spacing:2.5px;
+  text-transform:uppercase;
 }
+
+.hero h2{
+  font-family:Georgia,serif;
+  font-size:32px;
+  line-height:1.15;
+  font-weight:400;
+  margin:12px 0;
+}
+
+.hero p{
+  color:#c6d0dc;
+  font-size:12px;
+  margin:0 0 18px;
+}
+
+.hero .btn{
+  background:var(--gold);
+  border-color:var(--gold);
+  color:var(--navy);
+  padding:10px 17px;
+}
+
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:21px;
+}
+
+.stat{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:18px;
+  box-shadow:0 3px 14px rgba(15,31,50,.025);
+  min-height:112px;
+}
+
 .stat-top{display:flex;justify-content:space-between;align-items:center}
-.stat-label{font-size:10px;color:var(--muted);font-weight:650;letter-spacing:.4px}
-.stat-icon{width:30px;height:30px;border-radius:7px;background:#f8f2e7;color:#a27d3c;display:grid;place-items:center;font-size:15px}
-.stat-value{font-size:25px;font-weight:700;color:var(--navy);margin-top:10px;letter-spacing:-.7px}
+
+.stat-label{
+  font-size:10px;
+  color:var(--muted);
+  font-weight:650;
+  letter-spacing:.4px;
+}
+
+.stat-icon{
+  width:30px;
+  height:30px;
+  border-radius:7px;
+  background:#f8f2e7;
+  color:#a27d3c;
+  display:grid;
+  place-items:center;
+  font-size:15px;
+}
+
+.stat-value{
+  font-size:25px;
+  font-weight:700;
+  color:var(--navy);
+  margin-top:10px;
+  letter-spacing:-.7px;
+}
+
 .stat-note{font-size:10px;color:var(--muted);margin-top:1px}
-.grid-main{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-bottom:17px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:8px;padding:19px;min-width:0}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+
+.grid-main{
+  display:grid;
+  grid-template-columns:1.35fr 1fr;
+  gap:16px;
+  margin-bottom:17px;
+}
+
+.panel{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:19px;
+  min-width:0;
+}
+
+.panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:16px;
+}
+
 .panel-title{font-size:13px;font-weight:700;color:var(--navy)}
 .panel-sub{font-size:10px;color:var(--muted);margin-top:3px}
-.panel-link{border:0;background:none;color:#9a7639;font-size:10px;font-weight:700;cursor:pointer}
+
+.panel-link{
+  border:0;
+  background:none;
+  color:#9a7639;
+  font-size:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+
 .empty{
-  min-height:125px;display:grid;place-items:center;text-align:center;
-  color:var(--muted);font-size:11px;border:1px dashed #dfe5ec;border-radius:6px;padding:20px;
+  min-height:125px;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  border:1px dashed #dfe5ec;
+  border-radius:6px;
+  padding:20px;
 }
-.empty strong{display:block;color:#4a586b;font-size:12px;margin-bottom:4px}
+
+.empty strong{
+  display:block;
+  color:#4a586b;
+  font-size:12px;
+  margin-bottom:4px;
+}
+
 .empty-icon{font-size:22px;color:#b99a61;margin-bottom:7px}
+
 .quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
 .quick{
-  min-height:65px;border:1px solid var(--line);border-radius:6px;background:#fff;
-  text-align:left;padding:12px;cursor:pointer;color:var(--ink);
+  min-height:65px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:#fff;
+  text-align:left;
+  padding:12px;
+  cursor:pointer;
+  color:var(--ink);
 }
+
 .quick:hover{border-color:var(--gold)}
 .quick span{display:block;color:#a17d40;font-size:17px;margin-bottom:5px}
 .quick strong{font-size:11px}
 .quick small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+
 .bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.info-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:11px}
+
+.info-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+  font-size:11px;
+}
+
 .info-row:last-child{border:0}
 .info-row span{color:var(--muted)}
 .info-row strong{color:var(--navy);font-weight:650}
-.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+
+.table-wrap{
+  overflow-x:auto;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+
 table{width:100%;border-collapse:collapse;min-width:650px}
-th{text-align:left;background:#f8f9fb;color:#738095;font-size:10px;letter-spacing:.5px;text-transform:uppercase;padding:14px 16px;font-weight:700}
-td{padding:15px 16px;border-top:1px solid var(--line);font-size:11px;color:#566477}
+
+th{
+  text-align:left;
+  background:#f8f9fb;
+  color:#738095;
+  font-size:10px;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  padding:14px 16px;
+  font-weight:700;
+}
+
+td{
+  padding:15px 16px;
+  border-top:1px solid var(--line);
+  font-size:11px;
+  color:#566477;
+}
+
 .page-tools{display:flex;gap:9px;align-items:center;margin-bottom:15px}
-.search{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:#fff;font:inherit;font-size:11px;min-width:220px}
-.footer{padding:22px 34px;border-top:1px solid var(--line);font-size:10px;color:#8994a3;display:flex;justify-content:space-between;gap:15px}
+
+.search{
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:10px 12px;
+  background:#fff;
+  font:inherit;
+  font-size:11px;
+  min-width:220px;
+}
+
+.footer{
+  padding:22px 34px;
+  border-top:1px solid var(--line);
+  font-size:10px;
+  color:#8994a3;
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+}
+
 .footer strong{color:#a17d40;font-weight:650}
+
 @media(max-width:1050px){
- .sidebar{width:220px}.main{margin-left:220px;width:calc(100% - 220px)}
+ .sidebar{width:220px}
+ .main{margin-left:220px;width:calc(100% - 220px)}
  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .content{padding:25px 22px 40px}
 }
+
 @media(max-width:700px){
- .sidebar{transform:translateX(-100%);transition:transform .25s;width:260px}
- .sidebar.open{transform:translateX(0);box-shadow:15px 0 40px rgba(0,0,0,.25)}
+ .sidebar{
+   transform:translateX(-100%);
+   transition:transform .25s;
+   width:260px;
+ }
+ .sidebar.open{
+   transform:translateX(0);
+   box-shadow:15px 0 40px rgba(0,0,0,.25);
+ }
  .main{margin-left:0;width:100%}
  .topbar{height:62px;padding:0 16px}
  .menu-toggle{display:block}
- .top-right{gap:11px}.date{display:none}
+ .top-right{gap:11px}
+ .date{display:none}
  .content{padding:22px 15px 35px}
  .page-heading{align-items:flex-start;flex-direction:column}
  h1{font-size:24px}
@@ -185,15 +560,20 @@ td{padding:15px 16px;border-top:1px solid var(--line);font-size:11px;color:#5664
  .footer{padding:18px 15px;flex-direction:column}
  .search{min-width:0;width:100%}
 }
+
 @media(max-width:380px){
  .stats{grid-template-columns:1fr 1fr}
  .stat-label{font-size:9px}
 }
 </style>
 </head>
+
 <body>
+
 <div class="app">
+
 <aside class="sidebar" id="sidebar">
+
   <div class="brand">
     <div class="brand-mark">
       <img src="assets/logo.png" alt="Port Shepstone Mall logo">
@@ -203,7 +583,9 @@ td{padding:15px 16px;border-top:1px solid var(--line);font-size:11px;color:#5664
       <div class="brand-sub">MALL MANAGEMENT</div>
     </div>
   </div>
+
   <div class="nav-label">MAIN MENU</div>
+
   <nav class="nav">
     <button class="active" data-page="overview"><span class="nav-icon">⌂</span>Dashboard</button>
     <button data-page="operations"><span class="nav-icon">▦</span>Centre Operations</button>
@@ -214,38 +596,55 @@ td{padding:15px 16px;border-top:1px solid var(--line);font-size:11px;color:#5664
     <button data-page="enquiries"><span class="nav-icon">✉</span>Customer Enquiries</button>
     <button data-page="reports"><span class="nav-icon">▤</span>Reports</button>
   </nav>
+
   <div class="nav-label">ADMINISTRATION</div>
+
   <nav class="nav">
     <button data-page="staff"><span class="nav-icon">♙</span>Staff & Permissions</button>
     <button data-page="settings"><span class="nav-icon">⚙</span>System Settings</button>
   </nav>
+
   <div class="sidebar-bottom">
     <div class="profile">
-      <div class="avatar">AD</div>
-      <div><strong>Portal Administrator</strong><small>Management access</small></div>
+      <div class="avatar" id="userAvatar">AD</div>
+      <div>
+        <strong id="userName">Portal Administrator</strong>
+        <small id="userRole">Management access</small>
+      </div>
     </div>
   </div>
+
 </aside>
 
 <main class="main">
+
 <header class="topbar">
   <div class="top-left">
     <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
     <div class="breadcrumb">PSM Portal <span style="color:#c4cad2"> / </span> <strong id="crumb">Dashboard</strong></div>
   </div>
+
   <div class="top-right">
-    <div class="status">Portal preview</div>
+    <div class="status">Secure management session</div>
     <div class="date" id="today"></div>
-    <div class="top-avatar">AD</div>
+    <div class="top-avatar" id="topAvatar">AD</div>
+    <button class="btn" id="logoutButton">Sign out</button>
   </div>
 </header>
 
 <div class="content">
+
 <section class="page active" id="page-overview">
+
   <div class="page-heading">
-    <div><div class="eyebrow">Executive overview</div><h1>Executive Control Centre</h1><div class="subtitle">A central view of Port Shepstone Mall management.</div></div>
+    <div>
+      <div class="eyebrow">Executive overview</div>
+      <h1>Executive Control Centre</h1>
+      <div class="subtitle">A central view of Port Shepstone Mall management.</div>
+    </div>
     <button class="btn" onclick="showNotice()">Download overview ↓</button>
   </div>
+
   <div class="hero">
     <div class="hero-content">
       <div class="hero-kicker">Port Shepstone Mall · Management Portal</div>
@@ -254,19 +653,42 @@ td{padding:15px 16px;border-top:1px solid var(--line);font-size:11px;color:#5664
       <button class="btn" onclick="goTo('operations')">Explore operations →</button>
     </div>
   </div>
+
   <div class="stats">
     <div class="stat"><div class="stat-top"><div class="stat-label">TOTAL CENTRE AREA</div><div class="stat-icon">⌂</div></div><div class="stat-value">23,890 m²</div><div class="stat-note">Gross centre area</div></div>
     <div class="stat"><div class="stat-top"><div class="stat-label">TENANTS</div><div class="stat-icon">▣</div></div><div class="stat-value">—</div><div class="stat-note">Awaiting verified records</div></div>
     <div class="stat"><div class="stat-top"><div class="stat-label">ACTIVE PROMOTIONS</div><div class="stat-icon">✦</div></div><div class="stat-value">—</div><div class="stat-note">Awaiting verified records</div></div>
     <div class="stat"><div class="stat-top"><div class="stat-label">OPEN ENQUIRIES</div><div class="stat-icon">✉</div></div><div class="stat-value">—</div><div class="stat-note">Awaiting connected enquiry data</div></div>
   </div>
+
   <div class="grid-main">
+
     <div class="panel">
-      <div class="panel-head"><div><div class="panel-title">Centre Performance</div><div class="panel-sub">Operational reporting overview</div></div><button class="panel-link" onclick="goTo('reports')">VIEW REPORTS →</button></div>
-      <div class="empty"><div><div class="empty-icon">▥</div><strong>No performance data connected</strong>Reports and performance indicators will appear here once a verified data source is connected.</div></div>
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Centre Performance</div>
+          <div class="panel-sub">Operational reporting overview</div>
+        </div>
+        <button class="panel-link" onclick="goTo('reports')">VIEW REPORTS →</button>
+      </div>
+
+      <div class="empty">
+        <div>
+          <div class="empty-icon">▥</div>
+          <strong>No performance data connected</strong>
+          Reports and performance indicators will appear here once a verified data source is connected.
+        </div>
+      </div>
     </div>
+
     <div class="panel">
-      <div class="panel-head"><div><div class="panel-title">Quick Actions</div><div class="panel-sub">Common management tasks</div></div></div>
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Quick Actions</div>
+          <div class="panel-sub">Common management tasks</div>
+        </div>
+      </div>
+
       <div class="quick-grid">
         <button class="quick" onclick="goTo('tenants')"><span>▣</span><strong>Tenant directory</strong><small>View tenant records</small></button>
         <button class="quick" onclick="goTo('marketing')"><span>✦</span><strong>New promotion</strong><small>Manage campaigns</small></button>
@@ -274,70 +696,312 @@ td{padding:15px 16px;border-top:1px solid var(--line);font-size:11px;color:#5664
         <button class="quick" onclick="goTo('enquiries')"><span>✉</span><strong>Enquiries</strong><small>Customer communication</small></button>
       </div>
     </div>
+
   </div>
+
   <div class="bottom-grid">
-    <div class="panel"><div class="panel-head"><div><div class="panel-title">Recent Management Activity</div><div class="panel-sub">Latest portal updates</div></div></div><div class="empty"><div><div class="empty-icon">◷</div><strong>No activity recorded yet</strong>Activity will appear when management features are connected.</div></div></div>
-    <div class="panel"><div class="panel-head"><div><div class="panel-title">Portal Information</div><div class="panel-sub">System overview</div></div></div><div class="info-row"><span>Portal</span><strong>PSM Management</strong></div><div class="info-row"><span>Environment</span><strong>Design preview</strong></div><div class="info-row"><span>Database</span><strong>Not connected</strong></div><div class="info-row"><span>Authentication</span><strong>Not enabled</strong></div></div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Recent Management Activity</div>
+          <div class="panel-sub">Latest portal updates</div>
+        </div>
+      </div>
+
+      <div class="empty">
+        <div>
+          <div class="empty-icon">◷</div>
+          <strong>No activity recorded yet</strong>
+          Activity will appear when management features are connected.
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <div class="panel-title">Portal Information</div>
+          <div class="panel-sub">System overview</div>
+        </div>
+      </div>
+
+      <div class="info-row"><span>Portal</span><strong>PSM Management</strong></div>
+      <div class="info-row"><span>Environment</span><strong>Development</strong></div>
+      <div class="info-row"><span>Database</span><strong>Supabase connected</strong></div>
+      <div class="info-row"><span>Authentication</span><strong>Enabled</strong></div>
+    </div>
+
   </div>
+
 </section>
 
 <section class="page" id="page-operations">
-  <div class="page-heading"><div><div class="eyebrow">Property management</div><h1>Centre Operations</h1><div class="subtitle">Coordinate the day-to-day running of the shopping centre.</div></div><button class="btn btn-gold" onclick="showNotice()">+ Add record</button></div>
-  <div class="stats"><div class="stat"><div class="stat-label">CENTRE AREA</div><div class="stat-value">23,890 m²</div><div class="stat-note">Gross centre area</div></div><div class="stat"><div class="stat-label">MAINTENANCE TASKS</div><div class="stat-value">—</div><div class="stat-note">No records connected</div></div><div class="stat"><div class="stat-label">INCIDENTS</div><div class="stat-value">—</div><div class="stat-note">No records connected</div></div><div class="stat"><div class="stat-label">FACILITIES</div><div class="stat-value">—</div><div class="stat-note">Awaiting centre data</div></div></div>
-  <div class="panel"><div class="panel-title">Operations register</div><p class="subtitle">Maintenance, facilities and operational records will be managed here.</p><div class="empty"><div><div class="empty-icon">▦</div><strong>No operational records yet</strong>Connect the management database to start recording centre operations.</div></div></div>
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">Property management</div>
+      <h1>Centre Operations</h1>
+      <div class="subtitle">Coordinate the day-to-day running of the shopping centre.</div>
+    </div>
+    <button class="btn btn-gold" onclick="showNotice()">+ Add record</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">CENTRE AREA</div><div class="stat-value">23,890 m²</div><div class="stat-note">Gross centre area</div></div>
+    <div class="stat"><div class="stat-label">MAINTENANCE TASKS</div><div class="stat-value">—</div><div class="stat-note">No records connected</div></div>
+    <div class="stat"><div class="stat-label">INCIDENTS</div><div class="stat-value">—</div><div class="stat-note">No records connected</div></div>
+    <div class="stat"><div class="stat-label">FACILITIES</div><div class="stat-value">—</div><div class="stat-note">Awaiting centre data</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Operations register</div>
+    <p class="subtitle">Maintenance, facilities and operational records will be managed here.</p>
+    <div class="empty">
+      <div>
+        <div class="empty-icon">▦</div>
+        <strong>No operational records yet</strong>
+        Connect the management database to start recording centre operations.
+      </div>
+    </div>
+  </div>
 </section>
 
 <section class="page" id="page-tenants">
-  <div class="page-heading"><div><div class="eyebrow">Retail relationships</div><h1>Tenant Directory</h1><div class="subtitle">Centralised tenant and store information.</div></div><button class="btn btn-gold" onclick="showNotice()">+ Add tenant</button></div>
-  <div class="page-tools"><input class="search" id="tenantSearch" placeholder="Search tenant directory..." oninput="filterTenants()"></div>
-  <div class="table-wrap"><table><thead><tr><th>Store / Tenant</th><th>Category</th><th>Unit</th><th>Contact</th><th>Status</th></tr></thead><tbody id="tenantRows"><tr><td colspan="5"><div class="empty"><div><div class="empty-icon">▣</div><strong>Tenant records have not been added</strong>Verified tenant information will appear in this directory.</div></div></td></tr></tbody></table></div>
+
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">Retail relationships</div>
+      <h1>Tenant Directory</h1>
+      <div class="subtitle">Centralised tenant and store information.</div>
+    </div>
+    <button class="btn btn-gold" onclick="showNotice()">+ Add tenant</button>
+  </div>
+
+  <div class="page-tools">
+    <input class="search" id="tenantSearch" placeholder="Search tenant directory..." oninput="filterTenants()">
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Store / Tenant</th><th>Category</th><th>Unit</th><th>Contact</th><th>Status</th></tr>
+      </thead>
+      <tbody id="tenantRows">
+        <tr>
+          <td colspan="5">
+            <div class="empty">
+              <div>
+                <div class="empty-icon">▣</div>
+                <strong>Tenant records have not been added</strong>
+                Verified tenant information will appear in this directory.
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
 </section>
 
 <section class="page" id="page-leasing">
-  <div class="page-heading"><div><div class="eyebrow">Commercial property</div><h1>Leasing</h1><div class="subtitle">Manage leasing enquiries, vacancies and prospective tenants.</div></div><button class="btn btn-gold" onclick="showNotice()">+ New leasing record</button></div>
-  <div class="stats"><div class="stat"><div class="stat-label">LEASING ENQUIRIES</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div><div class="stat"><div class="stat-label">AVAILABLE UNITS</div><div class="stat-value">—</div><div class="stat-note">Awaiting verified data</div></div><div class="stat"><div class="stat-label">LEASES EXPIRING</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div><div class="stat"><div class="stat-label">PROSPECTS</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div></div>
-  <div class="panel"><div class="panel-title">Leasing pipeline</div><div class="empty"><div><div class="empty-icon">⌂</div><strong>No leasing records available</strong>Leasing records can be added after the database and authorised access are configured.</div></div></div>
+
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">Commercial property</div>
+      <h1>Leasing</h1>
+      <div class="subtitle">Manage leasing enquiries, vacancies and prospective tenants.</div>
+    </div>
+    <button class="btn btn-gold" onclick="showNotice()">+ New leasing record</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">LEASING ENQUIRIES</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div>
+    <div class="stat"><div class="stat-label">AVAILABLE UNITS</div><div class="stat-value">—</div><div class="stat-note">Awaiting verified data</div></div>
+    <div class="stat"><div class="stat-label">LEASES EXPIRING</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div>
+    <div class="stat"><div class="stat-label">PROSPECTS</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Leasing pipeline</div>
+    <div class="empty">
+      <div>
+        <div class="empty-icon">⌂</div>
+        <strong>No leasing records available</strong>
+        Leasing records can be added after the database and authorised access are configured.
+      </div>
+    </div>
+  </div>
+
 </section>
 
 <section class="page" id="page-marketing">
-  <div class="page-heading"><div><div class="eyebrow">Brand & communications</div><h1>Marketing</h1><div class="subtitle">Coordinate campaigns, promotions and mall announcements.</div></div><button class="btn btn-gold" onclick="showNotice()">+ Create campaign</button></div>
-  <div class="stats"><div class="stat"><div class="stat-label">ACTIVE CAMPAIGNS</div><div class="stat-value">—</div><div class="stat-note">No campaign data</div></div><div class="stat"><div class="stat-label">PROMOTIONS</div><div class="stat-value">—</div><div class="stat-note">No promotion data</div></div><div class="stat"><div class="stat-label">PUBLISHED NOTICES</div><div class="stat-value">—</div><div class="stat-note">No notice data</div></div><div class="stat"><div class="stat-label">MEDIA LIBRARY</div><div class="stat-value">—</div><div class="stat-note">Not connected</div></div></div>
-  <div class="panel"><div class="panel-title">Campaign management</div><div class="empty"><div><div class="empty-icon">✦</div><strong>No marketing campaigns yet</strong>Campaign creation and publishing will be enabled in a later development stage.</div></div></div>
+
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">Brand & communications</div>
+      <h1>Marketing</h1>
+      <div class="subtitle">Coordinate campaigns, promotions and mall announcements.</div>
+    </div>
+    <button class="btn btn-gold" onclick="showNotice()">+ Create campaign</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">ACTIVE CAMPAIGNS</div><div class="stat-value">—</div><div class="stat-note">No campaign data</div></div>
+    <div class="stat"><div class="stat-label">PROMOTIONS</div><div class="stat-value">—</div><div class="stat-note">No promotion data</div></div>
+    <div class="stat"><div class="stat-label">PUBLISHED NOTICES</div><div class="stat-value">—</div><div class="stat-note">No notice data</div></div>
+    <div class="stat"><div class="stat-label">MEDIA LIBRARY</div><div class="stat-value">—</div><div class="stat-note">Not connected</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Campaign management</div>
+    <div class="empty">
+      <div>
+        <div class="empty-icon">✦</div>
+        <strong>No marketing campaigns yet</strong>
+        Campaign creation and publishing will be enabled in a later development stage.
+      </div>
+    </div>
+  </div>
+
 </section>
 
 <section class="page" id="page-events">
-  <div class="page-heading"><div><div class="eyebrow">Mall experiences</div><h1>Events & Activities</h1><div class="subtitle">Plan and manage events taking place at the centre.</div></div><button class="btn btn-gold" onclick="showNotice()">+ Create event</button></div>
-  <div class="panel"><div class="panel-title">Events calendar</div><div class="empty"><div><div class="empty-icon">▦</div><strong>No events have been added</strong>Upcoming events and activities will appear here when event management is connected.</div></div></div>
+
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">Mall experiences</div>
+      <h1>Events & Activities</h1>
+      <div class="subtitle">Plan and manage events taking place at the centre.</div>
+    </div>
+    <button class="btn btn-gold" onclick="showNotice()">+ Create event</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Events calendar</div>
+    <div class="empty">
+      <div>
+        <div class="empty-icon">▦</div>
+        <strong>No events have been added</strong>
+        Upcoming events and activities will appear here when event management is connected.
+      </div>
+    </div>
+  </div>
+
 </section>
 
 <section class="page" id="page-enquiries">
-  <div class="page-heading"><div><div class="eyebrow">Customer relations</div><h1>Customer Enquiries</h1><div class="subtitle">A central workspace for customer questions and feedback.</div></div><button class="btn" onclick="showNotice()">Export enquiries ↓</button></div>
-  <div class="stats"><div class="stat"><div class="stat-label">TOTAL ENQUIRIES</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div><div class="stat"><div class="stat-label">OPEN</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div><div class="stat"><div class="stat-label">IN PROGRESS</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div><div class="stat"><div class="stat-label">RESOLVED</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div></div>
-  <div class="panel"><div class="panel-title">Enquiry inbox</div><div class="empty"><div><div class="empty-icon">✉</div><strong>No enquiries received through this portal</strong>Customer enquiry forms and management replies are not connected yet.</div></div></div>
+
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">Customer relations</div>
+      <h1>Customer Enquiries</h1>
+      <div class="subtitle">A central workspace for customer questions and feedback.</div>
+    </div>
+    <button class="btn" onclick="showNotice()">Export enquiries ↓</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-label">TOTAL ENQUIRIES</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div>
+    <div class="stat"><div class="stat-label">OPEN</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div>
+    <div class="stat"><div class="stat-label">IN PROGRESS</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div>
+    <div class="stat"><div class="stat-label">RESOLVED</div><div class="stat-value">—</div><div class="stat-note">No connected records</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Enquiry inbox</div>
+    <div class="empty">
+      <div>
+        <div class="empty-icon">✉</div>
+        <strong>No enquiries received through this portal</strong>
+        Customer enquiry forms and management replies are not connected yet.
+      </div>
+    </div>
+  </div>
+
 </section>
 
 <section class="page" id="page-reports">
-  <div class="page-heading"><div><div class="eyebrow">Business intelligence</div><h1>Reports</h1><div class="subtitle">Management reporting and centre performance insights.</div></div><button class="btn" onclick="showNotice()">Export report ↓</button></div>
-  <div class="panel"><div class="panel-title">Reporting centre</div><div class="empty"><div><div class="empty-icon">▤</div><strong>Reports will appear here</strong>Verified operational, tenant and customer data is required before reports can be generated.</div></div></div>
+
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">Business intelligence</div>
+      <h1>Reports</h1>
+      <div class="subtitle">Management reporting and centre performance insights.</div>
+    </div>
+    <button class="btn" onclick="showNotice()">Export report ↓</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Reporting centre</div>
+    <div class="empty">
+      <div>
+        <div class="empty-icon">▤</div>
+        <strong>Reports will appear here</strong>
+        Verified operational, tenant and customer data is required before reports can be generated.
+      </div>
+    </div>
+  </div>
+
 </section>
 
 <section class="page" id="page-staff">
-  <div class="page-heading"><div><div class="eyebrow">Access administration</div><h1>Staff & Permissions</h1><div class="subtitle">Manage authorised portal users and their access levels.</div></div><button class="btn btn-gold" onclick="showNotice()">+ Invite staff</button></div>
-  <div class="panel"><div class="panel-title">Staff access register</div><div class="empty"><div><div class="empty-icon">♙</div><strong>Staff access is not enabled</strong>User accounts, roles and permissions must be configured before this section can be used.</div></div></div>
+
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">Access administration</div>
+      <h1>Staff & Permissions</h1>
+      <div class="subtitle">Manage authorised portal users and their access levels.</div>
+    </div>
+    <button class="btn btn-gold" onclick="showNotice()">+ Invite staff</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Staff access register</div>
+    <div class="empty">
+      <div>
+        <div class="empty-icon">♙</div>
+        <strong>Staff management is not connected yet</strong>
+        User accounts, roles and permissions will be configured in a later development stage.
+      </div>
+    </div>
+  </div>
+
 </section>
 
 <section class="page" id="page-settings">
-  <div class="page-heading"><div><div class="eyebrow">Portal administration</div><h1>System Settings</h1><div class="subtitle">Configure portal identity, integrations and preferences.</div></div></div>
-  <div class="panel"><div class="panel-title">Portal configuration</div><div class="info-row"><span>Portal name</span><strong>PSM Executive Control Centre</strong></div><div class="info-row"><span>Organisation</span><strong>Port Shepstone Mall</strong></div><div class="info-row"><span>Centre area</span><strong>23,890 m²</strong></div><div class="info-row"><span>Authentication</span><strong>Not configured</strong></div><div class="info-row"><span>Database connection</span><strong>Not configured</strong></div><div class="info-row"><span>Portal version</span><strong>Design preview 1.0</strong></div></div>
+
+  <div class="page-heading">
+    <div>
+      <div class="eyebrow">Portal administration</div>
+      <h1>System Settings</h1>
+      <div class="subtitle">Configure portal identity, integrations and preferences.</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">Portal configuration</div>
+    <div class="info-row"><span>Portal name</span><strong>PSM Executive Control Centre</strong></div>
+    <div class="info-row"><span>Organisation</span><strong>Port Shepstone Mall</strong></div>
+    <div class="info-row"><span>Centre area</span><strong>23,890 m²</strong></div>
+    <div class="info-row"><span>Authentication</span><strong>Supabase enabled</strong></div>
+    <div class="info-row"><span>Database connection</span><strong>Supabase connected</strong></div>
+    <div class="info-row"><span>Portal version</span><strong>Development 1.1</strong></div>
+  </div>
+
 </section>
+
 </div>
 
 <footer class="footer">
-<span>© <span id="year"></span> <strong>Port Shepstone Mall</strong> · Management Portal</span>
-<span>Executive Control Centre · Preview interface</span>
+  <span>© <span id="year"></span> <strong>Port Shepstone Mall</strong> · Management Portal</span>
+  <span>Executive Control Centre · Development environment</span>
 </footer>
+
 </main>
 </div>
+
+<!-- EXISTING DASHBOARD NAVIGATION -->
 
 <script>
 const pageNames={
@@ -415,7 +1079,7 @@ document.getElementById("menuToggle").addEventListener("click",()=>{
 });
 
 function showNotice(){
- alert("This is currently a visual design preview. Database, secure staff login and management actions will be developed and tested before the portal is used for real mall operations.");
+ alert("This is a development preview. Some management features are still being connected and tested.");
 }
 
 function filterTenants(){
@@ -439,5 +1103,82 @@ document.getElementById("today").textContent=
 
 document.getElementById("year").textContent=now.getFullYear();
 </script>
+
+<!-- SUPABASE AUTHENTICATION AND ACCESS CHECK -->
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+async function protectDashboard() {
+
+  try {
+
+    const { data: { session }, error } =
+      await supabase.auth.getSession();
+
+    if (error || !session) {
+      window.location.replace('login.html');
+      return;
+    }
+
+    const { data: profile, error: profileError } =
+      await supabase
+        .from('profiles')
+        .select('full_name, role')
+        .eq('id', session.user.id)
+        .single();
+
+    if (
+      profileError ||
+      !profile ||
+      !['owner', 'manager', 'staff'].includes(profile.role)
+    ) {
+      await supabase.auth.signOut();
+      window.location.replace('login.html');
+      return;
+    }
+
+    const displayName =
+      profile.full_name || session.user.email || 'Administrator';
+
+    const initials = displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(word => word[0].toUpperCase())
+      .join('');
+
+    document.getElementById('userName').textContent = displayName;
+    document.getElementById('userRole').textContent =
+      profile.role.charAt(0).toUpperCase() + profile.role.slice(1);
+
+    document.getElementById('userAvatar').textContent = initials;
+    document.getElementById('topAvatar').textContent = initials;
+
+    document.body.style.visibility = 'visible';
+
+  } catch (error) {
+
+    window.location.replace('login.html');
+
+  }
+}
+
+document.getElementById('logoutButton').addEventListener('click', async () => {
+
+  const button = document.getElementById('logoutButton');
+
+  button.disabled = true;
+  button.textContent = 'Signing out...';
+
+  await supabase.auth.signOut();
+
+  window.location.replace('login.html');
+
+});
+
+protectDashboard();
+</script>
+
 </body>
 </html>
