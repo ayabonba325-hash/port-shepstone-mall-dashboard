@@ -20,8 +20,6 @@ const ACTIONS = [
   'export'
 ];
 
-const MANAGER_MODULES = MODULES;
-
 let currentUser = null;
 let currentRole = null;
 let permissions = {};
@@ -47,7 +45,6 @@ async function refresh() {
     if (sessionError) throw sessionError;
 
     const user = sessionData?.session?.user;
-
     if (!user) return false;
 
     const { data: profile, error: profileError } =
@@ -66,7 +63,7 @@ async function refresh() {
       return false;
     }
 
-    let permissionRows = [];
+    let rows = [];
 
     if (role === 'staff') {
       const { data, error } = await supabase
@@ -77,14 +74,13 @@ async function refresh() {
         .eq('user_id', user.id);
 
       if (error) throw error;
-
-      permissionRows = data || [];
+      rows = data || [];
     }
 
-    const permissionMap = {};
+    const map = {};
 
-    for (const moduleKey of MODULES) {
-      permissionMap[moduleKey] = {
+    for (const key of MODULES) {
+      map[key] = {
         view: false,
         create: false,
         edit: false,
@@ -93,10 +89,10 @@ async function refresh() {
       };
     }
 
-    for (const row of permissionRows) {
+    for (const row of rows) {
       if (!MODULES.includes(row.module_key)) continue;
 
-      permissionMap[row.module_key] = {
+      map[row.module_key] = {
         view: row.can_view === true,
         create: row.can_create === true,
         edit: row.can_edit === true,
@@ -112,7 +108,7 @@ async function refresh() {
     };
 
     currentRole = role;
-    permissions = permissionMap;
+    permissions = map;
     loaded = true;
 
     return true;
@@ -130,19 +126,20 @@ async function refresh() {
 }
 
 function can(moduleKey, action = 'view') {
-  if (!loaded) return false;
+  if (!loaded || !ACTIONS.includes(action)) return false;
+
+  // Staff Register is a special management screen.
+  if (moduleKey === 'staff') {
+    if (currentRole === 'owner') return true;
+    return currentRole === 'manager' && action === 'view';
+  }
 
   if (!MODULES.includes(moduleKey)) return false;
-  if (!ACTIONS.includes(action)) return false;
 
   if (currentRole === 'owner') return true;
 
   if (currentRole === 'manager') {
-    if (moduleKey === 'staff') {
-      return action === 'view';
-    }
-
-    return MANAGER_MODULES.includes(moduleKey);
+    return true;
   }
 
   if (currentRole === 'staff') {
@@ -165,7 +162,7 @@ function getUser() {
 }
 
 function getPermissions() {
-  return structuredClone(permissions);
+  return JSON.parse(JSON.stringify(permissions));
 }
 
 function isLoaded() {
@@ -190,7 +187,9 @@ window.PSMAccess = {
 };
 
 supabase.auth.onAuthStateChange(() => {
-  refresh();
+  setTimeout(() => {
+    refresh();
+  }, 0);
 });
 
 await refresh();
