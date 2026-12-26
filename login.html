@@ -87,7 +87,7 @@ h2 {
 label {
   display: block;
   font-size: 12px;
-  color: #d7dfe8;
+  color: #d7dfE8;
   margin-bottom: 9px;
 }
 
@@ -124,29 +124,9 @@ button:disabled {
   cursor: wait;
 }
 
-.text-link {
-  display: block;
-  text-align: right;
-  margin: -8px 0 20px;
-  color: #d9b77f;
-  font-size: 12px;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.text-link:hover {
-  text-decoration: underline;
-}
-
-.secondary-button {
-  margin-top: 12px;
-  background: transparent;
-  border: 1px solid #52677d;
-  color: #dce4ed;
-}
-
 #message,
-#recoveryMessage {
+#recoveryMessage,
+#resetMessage {
   margin-top: 17px;
   font-size: 13px;
   line-height: 1.5;
@@ -161,6 +141,29 @@ button:disabled {
   color: #8495a7;
   font-size: 11px;
   line-height: 1.7;
+}
+
+/* Password recovery additions */
+.text-link {
+  display: block;
+  text-align: right;
+  margin-top: -8px;
+  margin-bottom: 20px;
+  color: #c9a66b;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+.secondary-button {
+  margin-top: 12px;
+  background: transparent;
+  border: 1px solid #33485e;
+  color: white;
 }
 
 .hidden {
@@ -181,7 +184,7 @@ button:disabled {
     <div class="gold-line"></div>
   </div>
 
-  <!-- LOGIN SECTION -->
+  <!-- LOGIN -->
   <div id="loginSection">
 
     <h2>Welcome back</h2>
@@ -225,7 +228,7 @@ button:disabled {
 
   </div>
 
-  <!-- PASSWORD RESET REQUEST SECTION -->
+  <!-- FORGOT PASSWORD -->
   <div id="forgotSection" class="hidden">
 
     <h2>Reset your password</h2>
@@ -261,13 +264,13 @@ button:disabled {
 
   </div>
 
-  <!-- CHOOSE NEW PASSWORD SECTION -->
+  <!-- NEW PASSWORD -->
   <div id="resetSection" class="hidden">
 
     <h2>Create a new password</h2>
 
     <p class="description">
-      Your recovery link has been opened.
+      Your recovery link has been recognised.
       Choose a new secure password for your management account.
     </p>
 
@@ -332,8 +335,6 @@ const message = document.getElementById('message');
 const recoveryMessage = document.getElementById('recoveryMessage');
 const resetMessage = document.getElementById('resetMessage');
 
-let recoveryMode = false;
-
 function showSection(section) {
   loginSection.classList.add('hidden');
   forgotSection.classList.add('hidden');
@@ -343,34 +344,45 @@ function showSection(section) {
 }
 
 function showResetForm() {
-  recoveryMode = true;
   showSection(resetSection);
 }
 
-function showMessage(element, text) {
-  element.textContent = text;
-}
+// Detect recovery callback in the URL.
+const hashParams = new URLSearchParams(
+  window.location.hash.substring(1)
+);
 
-// Detect password recovery links.
+const queryParams = new URLSearchParams(
+  window.location.search
+);
+
+const isRecoveryCallback =
+  hashParams.get('type') === 'recovery' ||
+  queryParams.get('type') === 'recovery' ||
+  queryParams.has('code');
+
+// Register the recovery listener BEFORE checking the session.
 supabase.auth.onAuthStateChange((event, session) => {
+
   if (event === 'PASSWORD_RECOVERY') {
     showResetForm();
   }
+
 });
 
 // Check existing session.
-const { data: { session } } = await supabase.auth.getSession();
+const {
+  data: { session },
+  error: sessionError
+} = await supabase.auth.getSession();
 
-if (
-  session &&
-  window.location.hash.includes('type=recovery')
-) {
+if (isRecoveryCallback) {
+
+  // Important: never redirect a recovery link to the dashboard.
   showResetForm();
 
-} else if (
-  session &&
-  !window.location.hash.includes('type=recovery')
-) {
+} else if (session && !sessionError) {
+
   window.location.replace('index.html');
 
 }
@@ -396,11 +408,14 @@ document.getElementById('forgotPassword')
 // Back to login.
 document.getElementById('backToLogin')
 .addEventListener('click', () => {
-  showMessage(recoveryMessage, '');
+
+  recoveryMessage.textContent = '';
+
   showSection(loginSection);
+
 });
 
-// Request password recovery email.
+// Request recovery email.
 forgotForm.addEventListener('submit', async (event) => {
 
   event.preventDefault();
@@ -408,7 +423,7 @@ forgotForm.addEventListener('submit', async (event) => {
   recoveryButton.disabled = true;
   recoveryButton.textContent = 'Sending...';
 
-  showMessage(recoveryMessage, '');
+  recoveryMessage.textContent = '';
 
   const email = document
     .getElementById('recoveryEmail')
@@ -428,17 +443,13 @@ forgotForm.addEventListener('submit', async (event) => {
 
     if (error) throw error;
 
-    showMessage(
-      recoveryMessage,
-      'If the account is registered, a recovery email will be sent. Check your inbox and Spam folder.'
-    );
+    recoveryMessage.textContent =
+      'If the account is registered, a recovery email will be sent. Check your inbox and Spam folder.';
 
   } catch (error) {
 
-    showMessage(
-      recoveryMessage,
-      error.message || 'Unable to send recovery email.'
-    );
+    recoveryMessage.textContent =
+      error.message || 'Unable to send recovery email.';
 
   } finally {
 
@@ -457,7 +468,7 @@ loginForm.addEventListener('submit', async (event) => {
   loginButton.disabled = true;
   loginButton.textContent = 'Signing in...';
 
-  showMessage(message, '');
+  message.textContent = '';
 
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
@@ -495,10 +506,8 @@ loginForm.addEventListener('submit', async (event) => {
 
   } catch (error) {
 
-    showMessage(
-      message,
-      error.message || 'Unable to sign in. Please try again.'
-    );
+    message.textContent =
+      error.message || 'Unable to sign in. Please try again.';
 
     loginButton.disabled = false;
     loginButton.textContent = 'Sign In to Management Portal';
@@ -507,7 +516,7 @@ loginForm.addEventListener('submit', async (event) => {
 
 });
 
-// Save new password.
+// Update password using the recovery session.
 resetForm.addEventListener('submit', async (event) => {
 
   event.preventDefault();
@@ -515,9 +524,10 @@ resetForm.addEventListener('submit', async (event) => {
   resetButton.disabled = true;
   resetButton.textContent = 'Updating Password...';
 
-  showMessage(resetMessage, '');
+  resetMessage.textContent = '';
 
-  const password = document.getElementById('newPassword').value;
+  const password =
+    document.getElementById('newPassword').value;
 
   const confirmPassword =
     document.getElementById('confirmPassword').value;
@@ -525,11 +535,26 @@ resetForm.addEventListener('submit', async (event) => {
   try {
 
     if (password.length < 8) {
-      throw new Error('Your password must contain at least 8 characters.');
+      throw new Error(
+        'Your password must contain at least 8 characters.'
+      );
     }
 
     if (password !== confirmPassword) {
       throw new Error('Your passwords do not match.');
+    }
+
+    const {
+      data: { session: currentSession },
+      error: sessionCheckError
+    } = await supabase.auth.getSession();
+
+    if (sessionCheckError) throw sessionCheckError;
+
+    if (!currentSession) {
+      throw new Error(
+        'Your recovery session has expired. Request a new reset link.'
+      );
     }
 
     const { error } = await supabase.auth.updateUser({
@@ -538,14 +563,10 @@ resetForm.addEventListener('submit', async (event) => {
 
     if (error) throw error;
 
-    showMessage(
-      resetMessage,
-      'Your password has been updated successfully. You can now sign in with your new password.'
-    );
+    resetMessage.textContent =
+      'Your password has been updated successfully. You can now sign in with your new password.';
 
     await supabase.auth.signOut();
-
-    recoveryMode = false;
 
     window.history.replaceState(
       null,
@@ -559,10 +580,8 @@ resetForm.addEventListener('submit', async (event) => {
 
   } catch (error) {
 
-    showMessage(
-      resetMessage,
-      error.message || 'Unable to update password.'
-    );
+    resetMessage.textContent =
+      error.message || 'Unable to update password.';
 
   } finally {
 
