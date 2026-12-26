@@ -170,7 +170,6 @@ button:disabled {
 }
 </style>
 
-<!-- Capture recovery URL BEFORE loading Supabase -->
 <script>
 (() => {
   const hashParams = new URLSearchParams(
@@ -201,7 +200,6 @@ button:disabled {
     <div class="gold-line"></div>
   </div>
 
-  <!-- LOGIN -->
   <div id="loginSection">
 
     <h2>Welcome back</h2>
@@ -244,7 +242,6 @@ button:disabled {
     </form>
   </div>
 
-  <!-- FORGOT PASSWORD -->
   <div id="forgotSection" class="hidden">
 
     <h2>Reset your password</h2>
@@ -279,7 +276,6 @@ button:disabled {
     </form>
   </div>
 
-  <!-- NEW PASSWORD -->
   <div id="resetSection" class="hidden">
 
     <h2>Create a new password</h2>
@@ -354,7 +350,6 @@ const isRecoveryCallback =
 
 let recoveryMode = isRecoveryCallback;
 let recoveryEventReceived = false;
-let initialSessionChecked = false;
 let redirecting = false;
 
 function showSection(section) {
@@ -370,42 +365,24 @@ function showResetForm() {
   showSection(resetSection);
 }
 
-// Listen for authentication events before checking the session.
-const { data: authListener } =
-  supabase.auth.onAuthStateChange((event, session) => {
+supabase.auth.onAuthStateChange((event, session) => {
 
-    if (event === 'PASSWORD_RECOVERY') {
-      recoveryEventReceived = true;
-      recoveryMode = true;
-      showResetForm();
-      return;
-    }
+  if (event === 'PASSWORD_RECOVERY') {
+    recoveryEventReceived = true;
+    showResetForm();
+    return;
+  }
 
-    if (event === 'SIGNED_IN' && recoveryMode) {
-      showResetForm();
-      return;
-    }
+  if (event === 'SIGNED_IN' && recoveryMode) {
+    showResetForm();
+  }
 
-    if (
-      event === 'INITIAL_SESSION' &&
-      initialSessionChecked &&
-      session &&
-      !recoveryMode &&
-      !redirecting
-    ) {
-      redirecting = true;
-      window.location.replace('index.html');
-    }
+});
 
-  });
-
-// Check existing session.
 const {
   data: { session },
   error: sessionError
 } = await supabase.auth.getSession();
-
-initialSessionChecked = true;
 
 if (recoveryMode || recoveryEventReceived) {
 
@@ -418,7 +395,7 @@ if (recoveryMode || recoveryEventReceived) {
 
 }
 
-// Forgot password link.
+// Forgot password.
 document.getElementById('forgotPassword')
 .addEventListener('click', (event) => {
 
@@ -441,7 +418,6 @@ document.getElementById('backToLogin')
 .addEventListener('click', () => {
 
   recoveryMessage.textContent = '';
-
   showSection(loginSection);
 
 });
@@ -453,7 +429,6 @@ forgotForm.addEventListener('submit', async (event) => {
 
   recoveryButton.disabled = true;
   recoveryButton.textContent = 'Sending...';
-
   recoveryMessage.textContent = '';
 
   const email = document
@@ -496,9 +471,10 @@ loginForm.addEventListener('submit', async (event) => {
 
   event.preventDefault();
 
+  if (redirecting) return;
+
   loginButton.disabled = true;
   loginButton.textContent = 'Signing in...';
-
   message.textContent = '';
 
   const email = document.getElementById('email').value.trim();
@@ -513,14 +489,31 @@ loginForm.addEventListener('submit', async (event) => {
 
     if (error) throw error;
 
+    if (!data.user) {
+      throw new Error('Authentication returned no user.');
+    }
+
+    // FIX: The actual profiles table uses "id", not "uuid".
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('role')
-      .eq('uuid', data.user.id)
+      .eq('id', data.user.id)
       .single();
 
+    if (profileError) {
+
+      console.error('Profile lookup error:', profileError);
+
+      await supabase.auth.signOut();
+
+      throw new Error(
+        'Unable to verify your management profile. Database error: ' +
+        profileError.message
+      );
+
+    }
+
     if (
-      profileError ||
       !profile ||
       !['owner', 'manager', 'staff'].includes(profile.role)
     ) {
@@ -528,11 +521,12 @@ loginForm.addEventListener('submit', async (event) => {
       await supabase.auth.signOut();
 
       throw new Error(
-        'This account is not authorised for mall management.'
+        'Your account does not have an authorised management role.'
       );
 
     }
 
+    redirecting = true;
     window.location.replace('index.html');
 
   } catch (error) {
@@ -547,14 +541,13 @@ loginForm.addEventListener('submit', async (event) => {
 
 });
 
-// Update password using the recovery session.
+// Update password.
 resetForm.addEventListener('submit', async (event) => {
 
   event.preventDefault();
 
   resetButton.disabled = true;
   resetButton.textContent = 'Updating Password...';
-
   resetMessage.textContent = '';
 
   const password =
