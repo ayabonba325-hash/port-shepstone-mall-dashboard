@@ -87,7 +87,7 @@ h2 {
 label {
   display: block;
   font-size: 12px;
-  color: #d7dfE8;
+  color: #d7dfe8;
   margin-bottom: 9px;
 }
 
@@ -143,7 +143,6 @@ button:disabled {
   line-height: 1.7;
 }
 
-/* Password recovery additions */
 .text-link {
   display: block;
   text-align: right;
@@ -169,8 +168,26 @@ button:disabled {
 .hidden {
   display: none !important;
 }
-
 </style>
+
+<!-- Capture recovery URL BEFORE loading Supabase -->
+<script>
+(() => {
+  const hashParams = new URLSearchParams(
+    window.location.hash.substring(1)
+  );
+
+  const queryParams = new URLSearchParams(
+    window.location.search
+  );
+
+  window.__PSM_RECOVERY_CALLBACK__ =
+    hashParams.get('type') === 'recovery' ||
+    queryParams.get('type') === 'recovery' ||
+    queryParams.has('code');
+})();
+</script>
+
 </head>
 
 <body>
@@ -225,7 +242,6 @@ button:disabled {
       <div id="message" role="status"></div>
 
     </form>
-
   </div>
 
   <!-- FORGOT PASSWORD -->
@@ -261,7 +277,6 @@ button:disabled {
       </button>
 
     </form>
-
   </div>
 
   <!-- NEW PASSWORD -->
@@ -305,7 +320,6 @@ button:disabled {
       <div id="resetMessage" role="status"></div>
 
     </form>
-
   </div>
 
   <div class="footer">
@@ -335,6 +349,14 @@ const message = document.getElementById('message');
 const recoveryMessage = document.getElementById('recoveryMessage');
 const resetMessage = document.getElementById('resetMessage');
 
+const isRecoveryCallback =
+  window.__PSM_RECOVERY_CALLBACK__ === true;
+
+let recoveryMode = isRecoveryCallback;
+let recoveryEventReceived = false;
+let initialSessionChecked = false;
+let redirecting = false;
+
 function showSection(section) {
   loginSection.classList.add('hidden');
   forgotSection.classList.add('hidden');
@@ -344,31 +366,38 @@ function showSection(section) {
 }
 
 function showResetForm() {
+  recoveryMode = true;
   showSection(resetSection);
 }
 
-// Detect recovery callback in the URL.
-const hashParams = new URLSearchParams(
-  window.location.hash.substring(1)
-);
+// Listen for authentication events before checking the session.
+const { data: authListener } =
+  supabase.auth.onAuthStateChange((event, session) => {
 
-const queryParams = new URLSearchParams(
-  window.location.search
-);
+    if (event === 'PASSWORD_RECOVERY') {
+      recoveryEventReceived = true;
+      recoveryMode = true;
+      showResetForm();
+      return;
+    }
 
-const isRecoveryCallback =
-  hashParams.get('type') === 'recovery' ||
-  queryParams.get('type') === 'recovery' ||
-  queryParams.has('code');
+    if (event === 'SIGNED_IN' && recoveryMode) {
+      showResetForm();
+      return;
+    }
 
-// Register the recovery listener BEFORE checking the session.
-supabase.auth.onAuthStateChange((event, session) => {
+    if (
+      event === 'INITIAL_SESSION' &&
+      initialSessionChecked &&
+      session &&
+      !recoveryMode &&
+      !redirecting
+    ) {
+      redirecting = true;
+      window.location.replace('index.html');
+    }
 
-  if (event === 'PASSWORD_RECOVERY') {
-    showResetForm();
-  }
-
-});
+  });
 
 // Check existing session.
 const {
@@ -376,13 +405,15 @@ const {
   error: sessionError
 } = await supabase.auth.getSession();
 
-if (isRecoveryCallback) {
+initialSessionChecked = true;
 
-  // Important: never redirect a recovery link to the dashboard.
+if (recoveryMode || recoveryEventReceived) {
+
   showResetForm();
 
 } else if (session && !sessionError) {
 
+  redirecting = true;
   window.location.replace('index.html');
 
 }
@@ -567,6 +598,8 @@ resetForm.addEventListener('submit', async (event) => {
       'Your password has been updated successfully. You can now sign in with your new password.';
 
     await supabase.auth.signOut();
+
+    recoveryMode = false;
 
     window.history.replaceState(
       null,
