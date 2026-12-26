@@ -105,10 +105,63 @@ window.refreshAllData=async function(){await Promise.all([loadTenants(),loadEven
 window.loadTenants=loadTenants;window.loadEvents=loadEvents;window.loadLeasing=loadLeasing;
 
 /* AUTHENTICATION AND ACCESS CONTROL */
-async function protectDashboard(){try{const {data:{session},error}=await supabase.auth.getSession();if(error||!session){window.location.replace("login.html");return}const {data:profile,error:profileError}=await supabase.from("profiles").select("full_name,role").eq("id",session.user.id).single();if(profileError||!profile||!["owner","manager","staff"].includes(profile.role)){await supabase.auth.signOut();window.location.replace("login.html");return}const displayName=profile.full_name||session.user.email||"Administrator",initials=displayName.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("");$("userName").textContent=displayName;$("userRole").textContent=profile.role.charAt(0).toUpperCase()+profile.role.slice(1);$("userAvatar").textContent=initials;$("topAvatar").textContent=initials;document.body.style.visibility="visible";await refreshAllData()}catch(error){console.error("Dashboard authentication error:",error);window.location.replace("login.html")}}
-$("logoutButton").addEventListener("click",async()=>{const b=$("logoutButton");b.disabled=true;b.textContent="Signing out...";await supabase.auth.signOut();window.location.replace("login.html")});
-protectDashboard();
-</script>
-  <script type="module" src="./psm-modules.js"></script>
-</body>
-</html>
+
+async function protectDashboard(){
+  try {
+    const {data:{session},error} = await supabase.auth.getSession();
+
+    if(error || !session){
+      window.location.replace("login.html");
+      return;
+    }
+
+    const {data:profile,error:profileError} = await supabase
+      .from("profiles")
+      .select("full_name,role")
+      .eq("id",session.user.id)
+      .single();
+
+    if(profileError || !profile ||
+       !["owner","manager","staff"].includes(
+         String(profile.role).toLowerCase()
+       )){
+      await supabase.auth.signOut();
+      window.location.replace("login.html");
+      return;
+    }
+
+    const accessReady = await window.PSMAccess.refresh();
+
+    if(!accessReady){
+      await supabase.auth.signOut();
+      window.location.replace("login.html");
+      return;
+    }
+
+    const displayName = profile.full_name ||
+      session.user.email || "Administrator";
+
+    const initials = displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0,2)
+      .map(w=>w[0].toUpperCase())
+      .join("");
+
+    $("userName").textContent = displayName;
+    $("userRole").textContent =
+      window.PSMAccess.getRole().charAt(0).toUpperCase() +
+      window.PSMAccess.getRole().slice(1);
+
+    $("userAvatar").textContent = initials;
+    $("topAvatar").textContent = initials;
+
+    document.body.style.visibility = "visible";
+
+    await refreshAllData();
+
+  } catch(error) {
+    console.error("Dashboard authentication error:",error);
+    window.location.replace("login.html");
+  }
+}
