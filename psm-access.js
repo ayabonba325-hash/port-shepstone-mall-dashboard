@@ -1,5 +1,6 @@
 
 import { supabase } from './supabase.js';
+import './psm-access.js';
 
 const MODULES = [
   'overview',
