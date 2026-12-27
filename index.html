@@ -69,6 +69,20 @@ function goTo(page,fromHistory=false){
     if(!fallback)return;
     page=fallback;
   }
+  function applyAccessUI(){
+  const access=window.PSMAccess;
+  if(!access || !access.isLoaded())return;
+
+  document.querySelectorAll(".nav button[data-page]").forEach(button=>{
+    const page=button.dataset.page;
+
+    const allowed=page==="settings"
+      ? access.getRole()==="owner"
+      : access.canView(page);
+
+    button.style.display=allowed?"":"none";
+  });
+  }
 
   if(!fromHistory)history.pushState({page},"","#"+page);
 
