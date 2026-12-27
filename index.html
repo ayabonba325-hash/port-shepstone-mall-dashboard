@@ -189,6 +189,7 @@ async function protectDashboard(){
       window.location.replace("login.html");
       return;
     }
+    applyAccessUI();
 
     const displayName = profile.full_name ||
       session.user.email || "Administrator";
