@@ -47,7 +47,45 @@
 
 <script>
 const pageNames={overview:"Dashboard",operations:"Centre Operations",tenants:"Tenant Directory",leasing:"Leasing",marketing:"Marketing",events:"Events & Activities",enquiries:"Customer Enquiries",reports:"Reports",staff:"Staff & Permissions",settings:"System Settings"};
-function goTo(page,fromHistory=false){if(!pageNames[page])return;if(!fromHistory)history.pushState({page},"","#"+page);document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));const target=document.getElementById("page-"+page);if(target)target.classList.add("active");document.getElementById("crumb").textContent=pageNames[page];document.getElementById("sidebar").classList.remove("open");window.scrollTo({top:0,behavior:"smooth"})}
+
+function goTo(page,fromHistory=false){
+  if(!pageNames[page])return;
+
+  const access=window.PSMAccess;
+  if(!access || !access.isLoaded())return;
+
+  const role=access.getRole();
+
+  const allowed=page==="settings"
+    ? role==="owner"
+    : access.canView(page);
+
+  if(!allowed){
+    const fallback=access.canView("overview")
+      ? "overview"
+      : ["operations","tenants","leasing","marketing","events","enquiries","reports","staff"]
+          .find(p=>access.canView(p));
+
+    if(!fallback)return;
+    page=fallback;
+  }
+
+  if(!fromHistory)history.pushState({page},"","#"+page);
+
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
+  document.querySelectorAll(".nav button").forEach(b=>
+    b.classList.toggle("active",b.dataset.page===page)
+  );
+
+  const target=document.getElementById("page-"+page);
+  if(target)target.classList.add("active");
+
+  document.getElementById("crumb").textContent=pageNames[page];
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
 window.addEventListener("popstate",event=>{let page=event.state&&event.state.page;if(!page)page=location.hash.replace("#","");if(!pageNames[page])page="overview";goTo(page,true)});
 const initialPage=location.hash.replace("#","");if(pageNames[initialPage]){history.replaceState({page:initialPage},"","#"+initialPage);goTo(initialPage,true)}else{history.replaceState({page:"overview"},"","#overview");goTo("overview",true)}
 document.querySelectorAll(".nav button").forEach(button=>button.addEventListener("click",()=>goTo(button.dataset.page)));
