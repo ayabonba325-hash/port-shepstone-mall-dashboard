@@ -59,8 +59,266 @@ function installReports(){const p=$('page-reports');p.innerHTML=`<div class="pag
 function exportSummary(){const rows=[['PORT SHEPSTONE MALL — MANAGEMENT SUMMARY'],['Generated',new Date().toISOString()],[],['Module','Total records','Key indicator'],['Tenants',tenants.length,tenants.filter(x=>(x.lease_status||'').toLowerCase()==='active').length+' active'],['Leasing applications',leasing.length,leasing.filter(x=>x.status==='Pending').length+' pending'],['Events',events.length,events.filter(x=>x.status==='Published').length+' published'],['Marketing campaigns',promotions.length,promotions.filter(x=>x.status==='Published').length+' published'],['Operations records',operations.length,operations.filter(x=>['Open','In Progress'].includes(x.status)).length+' open/in progress'],['Customer enquiries',enquiries.length,enquiries.filter(x=>x.status==='Open').length+' open']];csvDownload('psm-management-summary.csv',rows);msg('reportMessage','Management summary exported.','success');}
 function renderReports(){if(!$('reportSummary'))return;$('rpTenants').textContent=tenants.length;$('rpLeasing').textContent=leasing.length;$('rpOperations').textContent=operations.length;$('rpEnquiries').textContent=enquiries.length;$('reportSummary').innerHTML=[['Active tenants',tenants.filter(x=>(x.lease_status||'').toLowerCase()==='active').length],['Pending leasing applications',leasing.filter(x=>x.status==='Pending').length],['Upcoming events',events.filter(x=>x.starts_at&&new Date(x.starts_at)>=new Date()).length],['Published campaigns',promotions.filter(x=>x.status==='Published').length],['Open operations',operations.filter(x=>['Open','In Progress'].includes(x.status)).length],['Unresolved enquiries',enquiries.filter(x=>x.status!=='Resolved').length]].map(([k,v])=>`<div class="info-row"><span>${esc(k)}</span><strong>${v}</strong></div>`).join('');}
 
-function installStaff(){const p=$('page-staff');p.innerHTML=`<div class="page-heading"><div><div class="eyebrow">Access administration</div><h1>Staff & Permissions</h1><div class="subtitle">Review authorised users and invite staff securely.</div></div><button class="btn btn-gold" id="inviteStaff">+ Invite staff</button></div><div id="staffMessage" class="module-message"></div><div class="stats">${stat('REGISTERED USERS','stTotal')}${stat('OWNERS','stOwners')}${stat('MANAGERS','stManagers')}${stat('STAFF','stStaff')}</div><div class="panel"><div class="panel-title">Staff access register</div>${tableMarkup('staffRows',['Name','Access level','Account ID'])}</div><p class="subtitle" style="margin-top:10px">Invitations are sent through a server-side Supabase Edge Function. The service-role key is never stored in this dashboard.</p>`;$('inviteStaff').onclick=openInvite;}
-async function loadStaff(){const {data,error}=await supabase.from('profiles').select('id,full_name,role').order('full_name',{ascending:true});if(error){staff=[];msg('staffMessage','Could not load staff: '+error.message,'error');}else staff=data||[];const body=$('staffRows');if(!body)return;body.innerHTML=staff.length?staff.map(r=>`<tr><td><strong class="record-name">${esc(r.full_name||'Unnamed user')}</strong></td><td>${statusPill(r.role||'staff')}</td><td><span class="record-sub">${esc(r.id)}</span></td></tr>`).join(''):`<tr><td colspan="3" class="loading-row">No staff profiles found.</td></tr>`;$('stTotal').textContent=staff.length;$('stOwners').textContent=staff.filter(x=>x.role==='owner').length;$('stManagers').textContent=staff.filter(x=>x.role==='manager').length;$('stStaff').textContent=staff.filter(x=>x.role==='staff').length;}
+
+const PERMISSION_MODULES = [
+  ['overview','Dashboard'],
+  ['operations','Centre Operations'],
+  ['tenants','Tenant Directory'],
+  ['leasing','Leasing'],
+  ['marketing','Marketing'],
+  ['events','Events & Activities'],
+  ['enquiries','Customer Enquiries'],
+  ['reports','Reports']
+];
+
+const PERMISSION_ACTIONS = [
+  ['view','View'],
+  ['create','Create'],
+  ['edit','Edit'],
+  ['delete','Delete'],
+  ['export','Export']
+];
+
+function installStaff(){
+  const p=$('page-staff');
+  const isOwner=currentRole==='owner';
+
+  p.innerHTML=`
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">Access administration</div>
+        <h1>Staff & Permissions</h1>
+        <div class="subtitle">Review authorised users and manage access.</div>
+      </div>
+      <button class="btn btn-gold" id="inviteStaff">+ Invite staff</button>
+    </div>
+
+    <div id="staffMessage" class="module-message"></div>
+
+    <div class="stats">
+      ${stat('REGISTERED USERS','stTotal')}
+      ${stat('OWNERS','stOwners')}
+      ${stat('MANAGERS','stManagers')}
+      ${stat('STAFF','stStaff')}
+    </div>
+
+    <div class="panel">
+      <div class="panel-title">Staff access register</div>
+      ${tableMarkup('staffRows',['Name','Access level','Account ID'])}
+    </div>
+
+    ${isOwner ? `
+    <div class="panel" style="margin-top:18px">
+      <div class="panel-title">Staff permission assignment</div>
+      <p class="subtitle">
+        Select a staff member and assign individual module permissions.
+      </p>
+
+      <div class="form-field" style="margin:15px 0">
+        <label for="permissionStaffSelect">Select staff member</label>
+        <select id="permissionStaffSelect">
+          <option value="">Choose a staff member</option>
+        </select>
+      </div>
+
+      <div id="permissionEditor">
+        <p class="subtitle">Select a staff member to manage permissions.</p>
+      </div>
+
+      <button class="btn btn-gold" id="saveStaffPermissions" disabled>
+        Save permissions
+      </button>
+    </div>
+    ` : `
+    <div class="panel" style="margin-top:18px">
+      <p class="subtitle">
+        Permission assignments are restricted to the mall owner.
+      </p>
+    </div>
+    `}
+
+    <p class="subtitle" style="margin-top:10px">
+      Invitations are sent through a secure Supabase Edge Function.
+      The service-role key is never stored in this dashboard.
+    </p>
+  `;
+
+  $('inviteStaff').onclick=openInvite;
+
+  if(isOwner){
+    $('permissionStaffSelect').onchange=loadStaffPermissions;
+    $('saveStaffPermissions').onclick=saveStaffPermissions;
+  }
+}
+
+async function loadStaff(){
+  const {data,error}=await supabase
+    .from('profiles')
+    .select('id,full_name,role')
+    .order('full_name',{ascending:true});
+
+  if(error){
+    staff=[];
+    msg('staffMessage','Could not load staff: '+error.message,'error');
+  }else{
+    staff=data||[];
+  }
+
+  const body=$('staffRows');
+  if(!body)return;
+
+  body.innerHTML=staff.length
+    ? staff.map(r=>`
+      <tr>
+        <td><strong class="record-name">${esc(r.full_name||'Unnamed user')}</strong></td>
+        <td>${statusPill(r.role||'staff')}</td>
+        <td><span class="record-sub">${esc(r.id)}</span></td>
+      </tr>
+    `).join('')
+    : `<tr><td colspan="3" class="loading-row">No staff profiles found.</td></tr>`;
+
+  $('stTotal').textContent=staff.length;
+  $('stOwners').textContent=staff.filter(x=>x.role==='owner').length;
+  $('stManagers').textContent=staff.filter(x=>x.role==='manager').length;
+  $('stStaff').textContent=staff.filter(x=>x.role==='staff').length;
+
+  if(currentRole==='owner'){
+    const select=$('permissionStaffSelect');
+    const previous=select.value;
+
+    select.innerHTML=
+      '<option value="">Choose a staff member</option>'+
+      staff.filter(x=>x.role==='staff').map(x=>
+        `<option value="${esc(x.id)}">${esc(x.full_name||'Unnamed user')}</option>`
+      ).join('');
+
+    if(staff.some(x=>x.id===previous&&x.role==='staff')){
+      select.value=previous;
+      await loadStaffPermissions();
+    }
+  }
+}
+
+async function loadStaffPermissions(){
+  if(currentRole!=='owner')return;
+
+  const userId=$('permissionStaffSelect')?.value;
+  const editor=$('permissionEditor');
+  const saveButton=$('saveStaffPermissions');
+
+  if(!userId){
+    editor.innerHTML='<p class="subtitle">Select a staff member to manage permissions.</p>';
+    saveButton.disabled=true;
+    return;
+  }
+
+  saveButton.disabled=true;
+  editor.textContent='Loading permissions...';
+
+  const {data,error}=await supabase
+    .from('user_module_permissions')
+    .select('module_key,can_view,can_create,can_edit,can_delete,can_export')
+    .eq('user_id',userId);
+
+  if(error){
+    editor.textContent='Could not load permissions: '+error.message;
+    return;
+  }
+
+  const records=data||[];
+
+  editor.innerHTML=`
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Module</th>
+            ${PERMISSION_ACTIONS.map(a=>`<th>${a[1]}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${PERMISSION_MODULES.map(([key,label])=>{
+            const record=records.find(r=>r.module_key===key)||{};
+            return `
+              <tr>
+                <td><strong>${label}</strong></td>
+                ${PERMISSION_ACTIONS.map(([action])=>{
+                  const column='can_'+action;
+                  return `
+                    <td>
+                      <input
+                        type="checkbox"
+                        data-module="${key}"
+                        data-action="${action}"
+                        ${record[column]===true?'checked':''}
+                        aria-label="${label} ${action}"
+                      >
+                    </td>
+                  `;
+                }).join('')}
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  saveButton.disabled=false;
+}
+
+async function saveStaffPermissions(){
+  if(currentRole!=='owner'){
+    msg('staffMessage','Only the owner can assign permissions.','error');
+    return;
+  }
+
+  const userId=$('permissionStaffSelect')?.value;
+  if(!userId)return;
+
+  const button=$('saveStaffPermissions');
+  button.disabled=true;
+  button.textContent='Saving...';
+
+  const rows=PERMISSION_MODULES.map(([module])=>{
+    const row={
+      user_id:userId,
+      module_key:module,
+      updated_at:new Date().toISOString()
+    };
+
+    for(const [action] of PERMISSION_ACTIONS){
+      row['can_'+action]=
+        $('permissionEditor').querySelector(
+          `input[data-module="${module}"][data-action="${action}"]`
+        )?.checked===true;
+    }
+
+    return row;
+  });
+
+  const {error}=await supabase
+    .from('user_module_permissions')
+    .upsert(rows,{onConflict:'user_id,module_key'});
+
+  button.disabled=false;
+  button.textContent='Save permissions';
+
+  if(error){
+    msg('staffMessage','Could not save permissions: '+error.message,'error');
+    return;
+  }
+
+  msg('staffMessage','Staff permissions saved successfully.','success');
+
+  if(window.PSMAccess){
+    await window.PSMAccess.refresh();
+  }
+
+  await loadStaffPermissions();
+}
+
+
 function openInvite(){
   const allowed = currentRole === 'owner'
     ? ['staff','manager']
