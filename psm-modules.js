@@ -125,7 +125,7 @@ function installStaff(){
 
     <div class="panel">
       <div class="panel-title">Staff access register</div>
-      ${tableMarkup('staffRows',['Name','Access level','Account ID'])}
+      ${tableMarkup('staffRows',['Name','Access level','Account ID',...(isOwner?['Actions']:[])])}
     </div>
 
     ${isOwner ? `
@@ -194,9 +194,16 @@ async function loadStaff(){
         <td><strong class="record-name">${esc(r.full_name||'Unnamed user')}</strong></td>
         <td>${statusPill(r.role||'staff')}</td>
         <td><span class="record-sub">${esc(r.id)}</span></td>
+        ${currentRole==='owner' ? `<td><button class="btn btn-danger" type="button" data-remove-staff="${esc(r.id)}" ${r.role==='owner'?'disabled title="Owner accounts are protected"':''}>Remove</button></td>` : ''}
       </tr>
     `).join('')
     : `<tr><td colspan="3" class="loading-row">No staff profiles found.</td></tr>`;
+
+  if(currentRole==='owner'){
+    body.querySelectorAll('[data-remove-staff]').forEach(button=>{
+      button.addEventListener('click',()=>removeStaff(button.dataset.removeStaff,button));
+    });
+  }
 
   $('stTotal').textContent=staff.length;
   $('stOwners').textContent=staff.filter(x=>x.role==='owner').length;
@@ -339,6 +346,63 @@ async function saveStaffPermissions(){
   await loadStaffPermissions();
 }
 
+
+
+async function removeStaff(userId, button){
+  if(currentRole!=='owner'){
+    msg('staffMessage','Only the mall owner can remove staff accounts.','error');
+    return;
+  }
+
+  const target=staff.find(person=>person.id===userId);
+  if(!target){
+    msg('staffMessage','That staff account could not be found. Refresh the register and try again.','error');
+    return;
+  }
+  if(target.role==='owner'){
+    msg('staffMessage','Owner accounts are protected and cannot be removed here.','error');
+    return;
+  }
+  if(userId===currentUser?.id){
+    msg('staffMessage','You cannot remove your own account from this screen.','error');
+    return;
+  }
+
+  const name=target.full_name||'this staff member';
+  if(!window.confirm(`Remove ${name} from the mall management system? Their dashboard login will be revoked. This cannot be undone here.`))return;
+
+  button.disabled=true;
+  button.textContent='Removing...';
+  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+  const token=sessionData?.session?.access_token;
+  if(sessionError||!token){
+    button.disabled=false;
+    button.textContent='Remove';
+    msg('staffMessage','Your login session is missing or expired. Please log in again.','error');
+    return;
+  }
+
+  const {data,error}=await supabase.functions.invoke('remove-staff',{
+    body:{user_id:userId},
+    headers:{Authorization:`Bearer ${token}`}
+  });
+
+  if(error||data?.success!==true){
+    button.disabled=false;
+    button.textContent='Remove';
+    const detail=data?.error||error?.message||'The server did not confirm staff removal.';
+    msg('staffMessage','Could not remove staff: '+detail,'error');
+    return;
+  }
+
+  if($('permissionStaffSelect')?.value===userId){
+    $('permissionStaffSelect').value='';
+    $('permissionEditor').innerHTML='<p class="subtitle">Select a staff member to manage permissions.</p>';
+    $('saveStaffPermissions').disabled=true;
+  }
+  msg('staffMessage',`${name} has been removed and their login access revoked.`,'success');
+  await loadStaff();
+}
 
 function openInvite(){
   if(!['owner','manager'].includes(currentRole)){msg('staffMessage','You do not have permission to invite staff.','error');return;}
