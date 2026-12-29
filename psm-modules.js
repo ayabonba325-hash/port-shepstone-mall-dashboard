@@ -1,3 +1,4 @@
+
 import { supabase } from './supabase.js';
 
 /* PSM MANAGEMENT MODULES — additive extension; preserves existing dashboard modules */
@@ -347,7 +348,7 @@ async function saveStaffPermissions(){
 }
 
 
-
+/* UPDATED: Immediate staff removal and dashboard refresh */
 async function removeStaff(userId, button){
   if(currentRole!=='owner'){
     msg('staffMessage','Only the mall owner can remove staff accounts.','error');
@@ -359,22 +360,27 @@ async function removeStaff(userId, button){
     msg('staffMessage','That staff account could not be found. Refresh the register and try again.','error');
     return;
   }
+
   if(target.role==='owner'){
     msg('staffMessage','Owner accounts are protected and cannot be removed here.','error');
     return;
   }
+
   if(userId===currentUser?.id){
     msg('staffMessage','You cannot remove your own account from this screen.','error');
     return;
   }
 
   const name=target.full_name||'this staff member';
+
   if(!window.confirm(`Remove ${name} from the mall management system? Their dashboard login will be revoked. This cannot be undone here.`))return;
 
   button.disabled=true;
   button.textContent='Removing...';
+
   const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
   const token=sessionData?.session?.access_token;
+
   if(sessionError||!token){
     button.disabled=false;
     button.textContent='Remove';
@@ -390,17 +396,53 @@ async function removeStaff(userId, button){
   if(error||data?.success!==true){
     button.disabled=false;
     button.textContent='Remove';
+
     const detail=data?.error||error?.message||'The server did not confirm staff removal.';
+
     msg('staffMessage','Could not remove staff: '+detail,'error');
     return;
   }
 
-  if($('permissionStaffSelect')?.value===userId){
-    $('permissionStaffSelect').value='';
-    $('permissionEditor').innerHTML='<p class="subtitle">Select a staff member to manage permissions.</p>';
+  /* Remove the person from the local staff list immediately. */
+  staff=staff.filter(person=>person.id!==userId);
+
+  /* Remove the visible table row immediately. */
+  const row=button.closest('tr');
+  if(row)row.remove();
+
+  /* Update the dashboard statistics immediately. */
+  $('stTotal').textContent=staff.length;
+  $('stOwners').textContent=staff.filter(x=>x.role==='owner').length;
+  $('stManagers').textContent=staff.filter(x=>x.role==='manager').length;
+  $('stStaff').textContent=staff.filter(x=>x.role==='staff').length;
+
+  /* Clear the permission editor if the removed member was selected. */
+  const select=$('permissionStaffSelect');
+
+  if(select&&select.value===userId){
+    select.value='';
+    $('permissionEditor').innerHTML=
+      '<p class="subtitle">Select a staff member to manage permissions.</p>';
+
     $('saveStaffPermissions').disabled=true;
   }
-  msg('staffMessage',`${name} has been removed and their login access revoked.`,'success');
+
+  /* Rebuild the permission dropdown without the removed member. */
+  if(select){
+    select.innerHTML=
+      '<option value="">Choose a staff member</option>'+
+      staff.filter(x=>x.role==='staff').map(x=>
+        `<option value="${esc(x.id)}">${esc(x.full_name||'Unnamed user')}</option>`
+      ).join('');
+  }
+
+  msg(
+    'staffMessage',
+    `${name} has been removed and their login access revoked.`,
+    'success'
+  );
+
+  /* Reconfirm the displayed staff list against Supabase. */
   await loadStaff();
 }
 
@@ -484,10 +526,34 @@ function syncRoleFromAccess(){
   currentUser=access.getUser()||null;
   return previous!==currentRole;
 }
-async function loadReportSourceData(){const results=await Promise.all([supabase.from('tenants').select('id,business_name,category,unit_number,contact_person,email,phone,lease_status'),supabase.from('leasing_applications').select('id,applicant_name,business_name,status,created_at'),supabase.from('events').select('id,title,description,location,starts_at,ends_at,status')]);tenants=results[0].data||[];leasing=results[1].data||[];events=results[2].data||[];if(results.some(r=>r.error))msg('reportMessage','Some report data could not be loaded. Check the relevant module connection before relying on the summary.','error');}
+
+async function loadReportSourceData(){
+  const results=await Promise.all([
+    supabase.from('tenants').select('id,business_name,category,unit_number,contact_person,email,phone,lease_status'),
+    supabase.from('leasing_applications').select('id,applicant_name,business_name,status,created_at'),
+    supabase.from('events').select('id,title,description,location,starts_at,ends_at,status')
+  ]);
+
+  tenants=results[0].data||[];
+  leasing=results[1].data||[];
+  events=results[2].data||[];
+
+  if(results.some(r=>r.error)){
+    msg('reportMessage','Some report data could not be loaded. Check the relevant module connection before relying on the summary.','error');
+  }
+}
+
 async function loadAllNew(){
   if(syncRoleFromAccess())installStaff();
-  await Promise.all([loadOperations(),loadPromotions(),loadEnquiries(),loadStaff(),loadReportSourceData()]);
+
+  await Promise.all([
+    loadOperations(),
+    loadPromotions(),
+    loadEnquiries(),
+    loadStaff(),
+    loadReportSourceData()
+  ]);
+
   renderReports();
   applyModulePermissions();
 }
@@ -495,6 +561,7 @@ async function loadAllNew(){
 if(!window.PSMAccess||!window.PSMAccess.isLoaded()){
   throw new Error('PSM access control must finish loading before management modules start.');
 }
+
 syncRoleFromAccess();
 installOperations();
 installMarketing();
@@ -503,9 +570,18 @@ installReports();
 installStaff();
 
 const originalRefresh=window.refreshAllData;
+
 window.refreshAllData=async function(){
   if(originalRefresh)await originalRefresh();
   await loadAllNew();
 };
-window.PSMModules={refresh:loadAllNew,applyPermissions:applyModulePermissions};
-window.addEventListener('hashchange',()=>{const page=location.hash.slice(1);if(page==='reports')renderReports();});
+
+window.PSMModules={
+  refresh:loadAllNew,
+  applyPermissions:applyModulePermissions
+};
+
+window.addEventListener('hashchange',()=>{
+  const page=location.hash.slice(1);
+  if(page==='reports')renderReports();
+});
